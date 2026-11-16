@@ -42,7 +42,7 @@ public class Ingredient {
     @Column(name = "notes")
     private String notes;
 
-    @OneToMany(mappedBy = "ingredientId", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "ingredient", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RecipeIngredient> recipeIngredients = new ArrayList<>();
 
     public UUID getId() {

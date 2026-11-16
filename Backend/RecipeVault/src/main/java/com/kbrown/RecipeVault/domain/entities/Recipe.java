@@ -24,6 +24,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Positive;
 
@@ -104,11 +105,12 @@ public class Recipe {
     // OneToMany is used here to reference the steps associated with this recipe.
     // We don't need a column for it, as the InstructionStep table already holds
     // a foreign key column that we can reference with the recipe ID
-    @OneToMany(mappedBy = "stepNumberId", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("stepNumber ASC")
     private List<InstructionStep> instructionSteps = new ArrayList<>();
 
     // Many to many relationship to ingredients, done through this join table
-    @OneToMany(mappedBy = "recipeId", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RecipeIngredient> recipeIngredients = new ArrayList<>();
 
     @ManyToMany(fetch = FetchType.LAZY)
@@ -118,29 +120,6 @@ public class Recipe {
         inverseJoinColumns = @JoinColumn(name="tagId")
     )
     private Set<Tag> tags = new HashSet<>();
-
-    // Helper functions to manage ingredients associated with the recipe
-    // public void addIngredient(Ingredient ingredient) {
-    //     // Get a reference to the join table
-    //     RecipeIngredient recipeIngredient = new RecipeIngredient(this, ingredient);
-
-    //     // Add this reference to this recipe's list of recipeIngredients
-    //     recipeIngredients.add(recipeIngredient);
-
-    //     // Add it to the ingredient table's list as well
-    //     ingredient.getRecipeIngredients().add(recipeIngredient);
-    // }
-
-    // public void removeIngredient(Ingredient ingredient) {
-    //     // For every recipeIngredient in our list, remove any that contain
-    //     // the given ingredient
-    //     recipeIngredients.removeIf(r -> {
-    //         if (r.getIngredient().equals(ingredient)) {
-    //             ingredient.getRecipeIngredients().remove(r);
-    //         }
-    //         return false;
-    //     });
-    // }
 
     public UUID getId() {
         return id;
@@ -237,5 +216,31 @@ public class Recipe {
     public void setPublicity(PublicityStatusEnum publicity) {
         this.publicity = publicity;
     }
+
+    public List<InstructionStep> getInstructionSteps() {
+        return instructionSteps;
+    }
+
+    public void setInstructionSteps(List<InstructionStep> instructionSteps) {
+        this.instructionSteps = instructionSteps;
+    }
+
+    public List<RecipeIngredient> getRecipeIngredients() {
+        return recipeIngredients;
+    }
+
+    public void setRecipeIngredients(List<RecipeIngredient> recipeIngredients) {
+        this.recipeIngredients = recipeIngredients;
+    }
+
+    public Set<Tag> getTags() {
+        return tags;
+    }
+
+    public void setTags(Set<Tag> tags) {
+        this.tags = tags;
+    }
+
+    
     
 }

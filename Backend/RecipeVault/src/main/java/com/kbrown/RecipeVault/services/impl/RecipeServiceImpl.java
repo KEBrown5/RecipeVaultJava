@@ -7,13 +7,19 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.kbrown.RecipeVault.domain.AddStepRequest;
 import com.kbrown.RecipeVault.domain.CreateRecipeRequest;
+import com.kbrown.RecipeVault.domain.RemoveStepRequest;
 import com.kbrown.RecipeVault.domain.UpdateRecipeRequest;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
+import com.kbrown.RecipeVault.domain.entities.RecipeIngredient;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
+import com.kbrown.RecipeVault.domain.entities.Ingredient;
+import com.kbrown.RecipeVault.domain.entities.InstructionStep;
 import com.kbrown.RecipeVault.domain.entities.User;
 import com.kbrown.RecipeVault.exceptions.RecipeUpdateException;
 import com.kbrown.RecipeVault.exceptions.UserNotFoundException;
+import com.kbrown.RecipeVault.repositories.IngredientRepository;
 import com.kbrown.RecipeVault.repositories.RecipeRepository;
 import com.kbrown.RecipeVault.repositories.UserRepository;
 import com.kbrown.RecipeVault.services.RecipeService;
@@ -27,13 +33,15 @@ import jakarta.transaction.Transactional;
 
 @Service 
 public class RecipeServiceImpl implements RecipeService {
-    public RecipeServiceImpl(RecipeRepository recipeRepository, UserRepository userRepository) {
+    public RecipeServiceImpl(RecipeRepository recipeRepository, UserRepository userRepository, IngredientRepository ingredientRepository) {
         this.recipeRepository = recipeRepository;
         this.userRepository = userRepository;
+        this.ingredientRepository = ingredientRepository;
     }
 
     private final RecipeRepository recipeRepository;
     private final UserRepository userRepository;
+    private final IngredientRepository ingredientRepository;
 
     @Override 
     @Transactional 
@@ -112,6 +120,39 @@ public class RecipeServiceImpl implements RecipeService {
     @Override
     public Page<Recipe> listPublishedRecipes(Pageable pageable) {
         return recipeRepository.findByStatus(DraftStatusEnum.PUBLISHED, pageable);
+    }
+
+    @Override
+    @Transactional 
+    public Recipe addStep(UUID userId, UUID recipeId, AddStepRequest request) {
+        Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId).orElseThrow();
+
+        InstructionStep step = new InstructionStep();
+        step.setDescription(request.getDescription());
+        step.setStepNumber(recipe.getInstructionSteps().size() + 1);
+        step.setRecipe(recipe);
+
+        recipe.getInstructionSteps().add(step);
+
+        return recipeRepository.save(recipe);
+    }
+
+    @Override 
+    @Transactional 
+    public Recipe removeStep(UUID userId, UUID recipeId, UUID stepId) {
+        Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId).orElseThrow();
+
+        InstructionStep step = recipe.getInstructionSteps().stream()
+            .filter(s -> s.getId().equals(stepId)).findFirst().orElseThrow();
+
+        recipe.getInstructionSteps().remove(step);  
+        step.setRecipe(null);  
+
+        for (int x = 0; x < recipe.getInstructionSteps().size(); x++) {
+            recipe.getInstructionSteps().get(x).setStepNumber(x + 1);
+        }
+
+        return recipeRepository.save(recipe);
     }
 
     // @Override

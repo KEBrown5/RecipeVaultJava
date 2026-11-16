@@ -6,8 +6,12 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import com.kbrown.RecipeVault.domain.AddStepRequest;
 import com.kbrown.RecipeVault.domain.CreateRecipeRequest;
+import com.kbrown.RecipeVault.domain.RemoveStepRequest;
 import com.kbrown.RecipeVault.domain.UpdateRecipeRequest;
+import com.kbrown.RecipeVault.domain.entities.Ingredient;
+import com.kbrown.RecipeVault.domain.entities.InstructionStep;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.User;
 
@@ -29,4 +33,12 @@ public interface RecipeService {
     Page<Recipe> listPublishedRecipesForUser(Pageable pageable, UUID userId);
 
     Page<Recipe> listDraftsForUser(Pageable pageable, UUID userId);
+
+    Recipe addStep(UUID userId, UUID recipeId, AddStepRequest request);
+
+    Recipe removeStep(UUID userId, UUID recipeId, UUID stepId);
+
+    // void addIngredientToRecipe(UUID recipeId, UUID ingredientId, UUID userId);
+
+    // void removeIngredientFromRecipe(Recipe recipe, Ingredient ingredient);
 }
