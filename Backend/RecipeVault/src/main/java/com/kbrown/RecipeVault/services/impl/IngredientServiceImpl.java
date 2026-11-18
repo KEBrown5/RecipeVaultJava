@@ -10,6 +10,11 @@ import com.kbrown.RecipeVault.domain.entities.Ingredient;
 import com.kbrown.RecipeVault.repositories.IngredientRepository;
 import com.kbrown.RecipeVault.services.IngredientService;
 
+import jakarta.transaction.Transactional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 @Service 
 public class IngredientServiceImpl implements IngredientService {
     private final IngredientRepository ingredientRepository;
@@ -43,7 +48,24 @@ public class IngredientServiceImpl implements IngredientService {
     }
 
     @Override
-    public List<Ingredient> listIngredients() {
-        return ingredientRepository.findAll();
+    public Page<Ingredient> listIngredients(Pageable pageable) {
+        System.out.println("ListIngredientsCalled");
+
+        return ingredientRepository.findAll(pageable);
+    }
+
+    @Override 
+    public Page<Ingredient> searchIngredients(String query, Pageable pageable) {
+        System.out.println("SearchIngredientsCalled");
+
+        return ingredientRepository.findByNameContainingIgnoreCase(query, pageable);
+    }
+
+    @Override 
+    @Transactional 
+    public Ingredient findOrCreate(String rawName) {
+        String name = rawName.trim().replaceAll("\\s+", " ");
+        return ingredientRepository.findByNameIgnoreCase(name)
+                .orElseGet(() -> ingredientRepository.save(new Ingredient(null, name, null, null)));
     }
 }

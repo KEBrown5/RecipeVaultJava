@@ -3,25 +3,17 @@ package com.kbrown.RecipeVault.domain;
 import java.util.UUID;
 
 public class CreateRecipeIngredientRequest {
-    private UUID ingredientId;
+    private String name;
     private int quantity;
     private String unit;
 
     public CreateRecipeIngredientRequest() {
     }
 
-    public CreateRecipeIngredientRequest(UUID ingredientId, int quantity, String unit) {
-        this.ingredientId = ingredientId;
+    public CreateRecipeIngredientRequest(String name, int quantity, String unit) {
+        this.name = name;
         this.quantity = quantity;
         this.unit = unit;
-    }
-
-    public UUID getIngredientId() {
-        return ingredientId;
-    }
-
-    public void setIngredientId(UUID ingredientId) {
-        this.ingredientId = ingredientId;
     }
 
     public int getQuantity() {
@@ -38,6 +30,14 @@ public class CreateRecipeIngredientRequest {
 
     public void setUnit(String unit) {
         this.unit = unit;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     

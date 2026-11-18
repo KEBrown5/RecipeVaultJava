@@ -4,9 +4,9 @@ import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
 import com.kbrown.RecipeVault.domain.CreateRecipeIngredientRequest;
-import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.AddRecipeIngredientRequestDto;
+import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.CreateRecipeIngredientRequestDto;
 
 @Mapper (componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface RecipeIngredientMapper {
-    CreateRecipeIngredientRequest fromAddRecipeIngredientRequest(AddRecipeIngredientRequestDto dto);
+    CreateRecipeIngredientRequest fromAddRecipeIngredientRequest(CreateRecipeIngredientRequestDto dto);
 }

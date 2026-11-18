@@ -28,12 +28,11 @@ public class RecipeIngredient {
     public RecipeIngredient(Recipe recipe, Ingredient ingredient) {
         this.recipe = recipe;
         this.ingredient = ingredient;
-        this.id = new RecipeIngredientId(recipe.getId(), ingredient.getId());
     }
 
     // Composite key made up of the ids from ingredient and recipe
     @EmbeddedId 
-    private RecipeIngredientId id;
+    private RecipeIngredientId id = new RecipeIngredientId();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("recipeId") // MapsId fills the composite key at persist time

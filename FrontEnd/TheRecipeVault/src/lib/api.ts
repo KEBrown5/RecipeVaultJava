@@ -4,6 +4,7 @@ import { apiFetch } from "./apiFetch";
 const baseRecipeUrl = "http://localhost:8080/api/v1/recipes";
 const baseUserUrl = "http://localhost:8080/api/v1/users";
 const baseAuthUrl = "http://localhost:8080/api/v1/auth";
+const baseIngredientUrl = "http://localhost:8080/api/v1/ingredients";
 
 // Public endpoint
 // Sends user credentials to authenticate and login
@@ -89,4 +90,13 @@ export const updateRecipe = async () => {
 
 export const deleteRecipe = async () => {
 
+}
+
+export const getIngredients = async (query: string) => {
+    const response = await apiFetch(baseIngredientUrl + `?search=${encodeURIComponent(query)}`, {
+        method: "GET",
+        auth: false,
+    });
+
+    return response;
 }

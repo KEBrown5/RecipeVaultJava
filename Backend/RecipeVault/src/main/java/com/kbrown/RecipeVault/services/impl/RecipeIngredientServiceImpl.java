@@ -34,37 +34,37 @@ public class RecipeIngredientServiceImpl implements RecipeIngredientService {
         this.recipeRepository = recipeRepository;
     }
 
-    @Override
-    @Transactional 
-    public RecipeIngredient addIngredientToRecipe(UUID recipeId, UUID userId, CreateRecipeIngredientRequest request) {
-        Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId).orElseThrow();
+    // @Override
+    // @Transactional 
+    // public RecipeIngredient addIngredientToRecipe(UUID recipeId, UUID userId, CreateRecipeIngredientRequest request) {
+    //     Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId).orElseThrow();
 
-        Ingredient ingredient = ingredientRepository.findById(request.getIngredientId()).orElseThrow();
+    //     Ingredient ingredient = ingredientRepository.findById(request.getIngredientId()).orElseThrow();
 
-        RecipeIngredientId id = new RecipeIngredientId(recipe.getId(), ingredient.getId());
+    //     RecipeIngredientId id = new RecipeIngredientId(recipe.getId(), ingredient.getId());
 
-        if (recipeIngredientRepository.existsById(id)) {
-            // TODO - Update exception handling here
-            // throw new Exception("Duplicate ingredient already on this recipe");
-        }
+    //     if (recipeIngredientRepository.existsById(id)) {
+    //         // TODO - Update exception handling here
+    //         // throw new Exception("Duplicate ingredient already on this recipe");
+    //     }
 
-        RecipeIngredient recipeIngredient = new RecipeIngredient(recipe, ingredient);
-        recipeIngredient.setQuantity(request.getQuantity());
-        recipeIngredient.setUnit(request.getUnit());
+    //     RecipeIngredient recipeIngredient = new RecipeIngredient(recipe, ingredient);
+    //     recipeIngredient.setQuantity(request.getQuantity());
+    //     recipeIngredient.setUnit(request.getUnit());
 
-        return recipeIngredientRepository.save(recipeIngredient);
-    }
+    //     return recipeIngredientRepository.save(recipeIngredient);
+    // }
 
-    @Override 
-    public void removeIngredientFromRecipe(UUID recipeId, UUID ingredientId) {
-        RecipeIngredientId id = new RecipeIngredientId(ingredientId, recipeId);
+    // @Override 
+    // public void removeIngredientFromRecipe(UUID recipeId, UUID ingredientId) {
+    //     RecipeIngredientId id = new RecipeIngredientId(ingredientId, recipeId);
 
-        if (!recipeIngredientRepository.existsById(id)) {
-            // TODO - Add exception handling here
-        }
+    //     if (!recipeIngredientRepository.existsById(id)) {
+    //         // TODO - Add exception handling here
+    //     }
 
-        recipeIngredientRepository.deleteById(id);
-    }
+    //     recipeIngredientRepository.deleteById(id);
+    // }
 
     @Override 
     public List<RecipeIngredient> getIngredients(UUID recipeId) {

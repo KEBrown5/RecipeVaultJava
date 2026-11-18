@@ -24,6 +24,32 @@ export enum PublicityStatusEnum {
     PRIVATE = "PRIVATE",
 }
 
+export interface Step {
+    name: string;
+    description: string
+}
+
+export interface Ingredient {
+    id: string;
+    name: string;
+    notes: string | null;
+}
+
+export interface RecipeIngredient {
+    ingredientId: Ingredient["id"]; // the [] brackets aren't an array but instead an indexed access type
+    recipeId: number;               // Basically a reference to a field of another obj, which is useful for database relations
+    quantity: number;
+    unit: string;
+}
+
+export interface RecipeIngredientRequest {
+    // ingredientId?: Ingredient["id"]; // set only when an existing ingredient is picked
+    name: string;                    // what the user selected or typed
+    quantity: number;
+    unit: string;
+    // Don't need to send in recipeId as it will be derived
+}
+
 export interface CreateRecipeRequest {
     title: string;
     description?: string;
@@ -35,6 +61,8 @@ export interface CreateRecipeRequest {
     publicity: PublicityStatusEnum;
     publisher: User;
     tags?: string[] | null;
+    steps: Step[];
+    recipeIngredients: RecipeIngredientRequest[];
 }
 
 export interface CreateRecipeResponse {

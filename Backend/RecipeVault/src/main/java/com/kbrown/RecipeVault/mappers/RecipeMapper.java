@@ -1,6 +1,7 @@
 package com.kbrown.RecipeVault.mappers;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
 import com.kbrown.RecipeVault.domain.CreateRecipeRequest;
@@ -13,6 +14,9 @@ import com.kbrown.RecipeVault.domain.entities.Recipe;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface RecipeMapper {
+    
+    // Custom mapping here makes it ignore the recipeIngredientDtos, which is needed
+    // in order to get the name field from it
     CreateRecipeRequest fromCreateRecipeRequestDto(CreateRecipeRequestDto dto);
 
     CreateRecipeResponseDto toCreateRecipeResponseDto(Recipe recipe);

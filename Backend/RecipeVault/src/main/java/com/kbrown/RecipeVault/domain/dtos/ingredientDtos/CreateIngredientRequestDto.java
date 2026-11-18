@@ -3,26 +3,16 @@ package com.kbrown.RecipeVault.domain.dtos.ingredientDtos;
 import java.util.UUID;
 
 public class CreateIngredientRequestDto {
-    private UUID id;
     private String name;
     private String notes;
 
     
     public CreateIngredientRequestDto() {
     }
-
-    public CreateIngredientRequestDto(UUID id, String name, String notes) {
-        this.id = id;
+    
+    public CreateIngredientRequestDto(String name, String notes) {
         this.name = name;
         this.notes = notes;
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
     }
 
     public String getName() {

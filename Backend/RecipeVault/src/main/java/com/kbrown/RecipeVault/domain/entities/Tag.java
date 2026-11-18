@@ -15,7 +15,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity 
-@Table(name = "categories")
+@Table(name = "Categories")
 public class Tag {
     
     @Id 
@@ -29,4 +29,38 @@ public class Tag {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "userId", nullable = false, updatable = false)
     private User owner;
+
+    public Tag() {
+        
+    }
+
+    public Tag(UUID id, String name, User owner) {
+        this.id = id;
+        this.name = name;
+        this.owner = owner;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public User getOwner() {
+        return owner;
+    }
+
+    public void setOwner(User owner) {
+        this.owner = owner;
+    }
 }

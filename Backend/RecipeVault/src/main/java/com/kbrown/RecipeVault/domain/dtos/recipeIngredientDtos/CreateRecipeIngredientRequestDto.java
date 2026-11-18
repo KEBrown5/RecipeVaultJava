@@ -2,26 +2,22 @@ package com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos;
 
 import java.util.UUID;
 
-public class AddRecipeIngredientRequestDto {
-    private UUID id;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.validation.constraints.AssertTrue;
+
+public class CreateRecipeIngredientRequestDto {
+    private String name;
     private int quantity;
     private String unit;
 
-    public AddRecipeIngredientRequestDto() {
+    public CreateRecipeIngredientRequestDto() {
     }
 
-    public AddRecipeIngredientRequestDto(UUID id, int quantity, String unit) {
-        this.id = id;
+    public CreateRecipeIngredientRequestDto(String name, int quantity, String unit) {
+        this.name = name;
         this.quantity = quantity;
         this.unit = unit;
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
     }
 
     public int getQuantity() {
@@ -38,5 +34,13 @@ public class AddRecipeIngredientRequestDto {
 
     public void setUnit(String unit) {
         this.unit = unit;
-    }    
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    } 
 }

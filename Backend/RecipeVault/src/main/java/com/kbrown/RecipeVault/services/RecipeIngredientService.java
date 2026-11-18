@@ -15,9 +15,9 @@ import org.springframework.data.domain.Pageable;
 public interface RecipeIngredientService {
     // RecipeIngredient createIngredient();
 
-    RecipeIngredient addIngredientToRecipe(UUID recipeId, UUID userId, CreateRecipeIngredientRequest request);
+    // RecipeIngredient addIngredientToRecipe(UUID recipeId, UUID userId, CreateRecipeIngredientRequest request);
 
     List<RecipeIngredient> getIngredients(UUID recipeId);
 
-    void removeIngredientFromRecipe(UUID recipeId, UUID ingredientId);
+    // void removeIngredientFromRecipe(UUID recipeId, UUID ingredientId);
 }

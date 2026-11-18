@@ -91,6 +91,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
             .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/v1/users/createUser").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/v1/ingredients").permitAll()
             .anyRequest().authenticated()
         )
         .cors(Customizer.withDefaults()) // Reuses MVC CORS config
