@@ -1,7 +1,7 @@
 package com.kbrown.RecipeVault.exceptions;
 
 public class UpdatePasswordException extends RecipeException {
-     public UpdatePasswordException() {
+    public UpdatePasswordException() {
 
     }
 

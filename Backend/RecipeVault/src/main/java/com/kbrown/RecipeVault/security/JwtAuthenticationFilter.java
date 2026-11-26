@@ -35,13 +35,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
 
-                if (userDetails instanceof RecipeUserDetailsService) {
-                    request.setAttribute("userId", ((RecipeUserDetails) userDetails).getId());
+                if (userDetails instanceof RecipeUserDetails recipeUserDetails) {
+                    request.setAttribute("userId", recipeUserDetails.getId());
                 }
             }
         } catch (Exception ex) {
             // Do not throw exceptions, just won't authenticate user
             //TODO - Add logging here
+            System.out.println("JwtAuthFilter Error: " + ex);
         }
 
         filterChain.doFilter(request, response);

@@ -1,13 +1,17 @@
 package com.kbrown.RecipeVault.domain.dtos.tagDtos;
 
+import java.util.UUID;
+
 public class TagDto {
+    private UUID id;
     private String name;
 
     public TagDto() {
         
     }
 
-    public TagDto(String name) {
+    public TagDto(UUID id, String name) {
+        this.id = id;
         this.name = name;
     }
 
@@ -17,5 +21,13 @@ public class TagDto {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
     }
 }

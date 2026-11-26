@@ -8,23 +8,23 @@ import jakarta.validation.constraints.AssertTrue;
 
 public class CreateRecipeIngredientRequestDto {
     private String name;
-    private int quantity;
+    private double quantity;
     private String unit;
 
     public CreateRecipeIngredientRequestDto() {
     }
 
-    public CreateRecipeIngredientRequestDto(String name, int quantity, String unit) {
+    public CreateRecipeIngredientRequestDto(String name, double quantity, String unit) {
         this.name = name;
         this.quantity = quantity;
         this.unit = unit;
     }
 
-    public int getQuantity() {
+    public double getQuantity() {
         return quantity;
     }
 
-    public void setQuantity(int quantity) {
+    public void setQuantity(double quantity) {
         this.quantity = quantity;
     }
 

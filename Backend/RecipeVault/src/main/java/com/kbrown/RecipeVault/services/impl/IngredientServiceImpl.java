@@ -49,8 +49,6 @@ public class IngredientServiceImpl implements IngredientService {
 
     @Override
     public Page<Ingredient> listIngredients(Pageable pageable) {
-        System.out.println("ListIngredientsCalled");
-
         return ingredientRepository.findAll(pageable);
     }
 

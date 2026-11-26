@@ -43,7 +43,7 @@ public class RecipeIngredient {
     private Ingredient ingredient;
 
     @Column(name = "quantity", nullable = false)
-    private int quantity;
+    private double quantity;
 
     @Column(name = "unit", nullable = false)
     private String unit;
@@ -72,11 +72,11 @@ public class RecipeIngredient {
         this.ingredient = ingredient;
     }
 
-    public int getQuantity() {
+    public double getQuantity() {
         return quantity;
     }
 
-    public void setQuantity(int quantity) {
+    public void setQuantity(double quantity) {
         this.quantity = quantity;
     }
 

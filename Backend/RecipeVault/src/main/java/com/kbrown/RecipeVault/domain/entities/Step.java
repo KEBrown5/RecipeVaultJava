@@ -15,16 +15,17 @@ import jakarta.validation.constraints.Positive;
 
 // TODO - Update this entity to have a name field, make description optional to accomodate it
 @Entity 
-@Table (name = "instructionSteps")
-public class InstructionStep {
-    public InstructionStep() {
+@Table (name = "steps")
+public class Step {
+    public Step() {
 
     }
 
-    public InstructionStep(UUID id, @Positive int stepNumber, String description, Recipe recipe) {
+    public Step(UUID id, @Positive int stepNumber, String description, String name, Recipe recipe) {
         this.id = id;
         this.stepNumber = stepNumber;
         this.description = description;
+        this.name = name;
         this.recipe = recipe;
     }
 
@@ -32,6 +33,9 @@ public class InstructionStep {
     @Column(name = "id", updatable = false, nullable = false)
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
+    @Column(name = "name", nullable = false)
+    private String name;
 
     @Positive 
     @Column(name = "stepNumber", nullable = false)
@@ -76,5 +80,13 @@ public class InstructionStep {
 
     public void setRecipe(Recipe recipe) {
         this.recipe = recipe;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 }

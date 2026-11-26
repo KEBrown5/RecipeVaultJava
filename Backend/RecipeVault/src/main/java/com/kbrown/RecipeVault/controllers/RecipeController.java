@@ -3,6 +3,7 @@ package com.kbrown.RecipeVault.controllers;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,7 +15,9 @@ import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
 
@@ -27,6 +30,7 @@ import com.kbrown.RecipeVault.domain.dtos.recipeDtos.UpdateRecipeRequestDto;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.User;
 import com.kbrown.RecipeVault.mappers.RecipeMapper;
+import com.kbrown.RecipeVault.services.ImageStorageService;
 import com.kbrown.RecipeVault.services.RecipeService;
 import com.kbrown.RecipeVault.services.UserService;
 
@@ -39,19 +43,39 @@ public class RecipeController {
     private final RecipeService recipeService;
     private final RecipeMapper recipeMapper;
     private final UserService userService;
+    private final ImageStorageService imageStorageService;
 
-    public RecipeController(RecipeService recipeService, RecipeMapper recipeMapper, UserService userService) {
+    public RecipeController(RecipeService recipeService, RecipeMapper recipeMapper, UserService userService,
+            ImageStorageService imageStorageService) {
         this.recipeMapper = recipeMapper;
         this.recipeService = recipeService;
         this.userService = userService;
+        this.imageStorageService = imageStorageService;
     }
 
     // Request attribute is an attribute set elsewhere (such as by filters) that stores
     // relevant information - in this case the user ID
-    @PostMapping
-    public ResponseEntity<CreateRecipeResponseDto> createRecipe(@RequestAttribute UUID userId, @Valid @RequestBody CreateRecipeRequestDto dto) {
+    // Multipart request: a "recipe" part holding the recipe JSON, and an optional "image" part holding the file
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CreateRecipeResponseDto> createRecipe(
+            @RequestAttribute UUID userId,
+            @Valid @RequestPart("recipe") CreateRecipeRequestDto dto,
+            @RequestPart(value = "image", required = false) MultipartFile image) {
         CreateRecipeRequest createRecipeRequest = recipeMapper.fromCreateRecipeRequestDto(dto);
-        Recipe createdRecipe = recipeService.createRecipe(userId, createRecipeRequest);
+
+        // The image URL is always set by the server, never taken from the client
+        String imageUrl = (image != null && !image.isEmpty()) ? imageStorageService.store(image) : null;
+        createRecipeRequest.setImageUrl(imageUrl);
+
+        Recipe createdRecipe;
+        try {
+            createdRecipe = recipeService.createRecipe(userId, createRecipeRequest);
+        } catch (RuntimeException ex) {
+            // Recipe wasn't saved, so don't leave its image behind
+            imageStorageService.deleteByUrl(imageUrl);
+            throw ex;
+        }
+
         CreateRecipeResponseDto responseDto = recipeMapper.toCreateRecipeResponseDto(createdRecipe);
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
     }

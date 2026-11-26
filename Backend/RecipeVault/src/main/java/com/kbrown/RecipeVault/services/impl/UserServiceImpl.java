@@ -42,7 +42,8 @@ public class UserServiceImpl implements UserService {
             throw new UserException("Passwords do not match"); // Maybe create a custom user exception in the future
         }
 
-        if (userRepository.findByEmail(request.getEmail()) != null) {
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            System.out.println(userRepository.findByEmail(request.getEmail()).get());
             throw new UserException("Email already registered");
         }
 

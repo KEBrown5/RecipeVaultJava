@@ -1,10 +1,11 @@
-import type { CreateRecipeRequest, CreateUserRequest, UserLoginRequest } from "@/domain/domain";
+import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, UserLoginRequest } from "@/domain/domain";
 import { apiFetch } from "./apiFetch";
 
 const baseRecipeUrl = "http://localhost:8080/api/v1/recipes";
 const baseUserUrl = "http://localhost:8080/api/v1/users";
 const baseAuthUrl = "http://localhost:8080/api/v1/auth";
 const baseIngredientUrl = "http://localhost:8080/api/v1/ingredients";
+const baseTagUrl = "http://localhost:8080/api/v1/tags"
 
 // Public endpoint
 // Sends user credentials to authenticate and login
@@ -29,24 +30,6 @@ export const createUser = async (request: CreateUserRequest) => {
 
     return response;
 }
-
-// export const login = async (request: UserLoginRequest) => {
-//     const response = await fetch(baseAuthUrl + "/login", {
-//         method: "POST",
-//         headers: {
-//             "Content-Type": "application/json",
-//         },
-//         body: JSON.stringify(request),
-//     });
-
-//     if (!response.ok) {
-//         throw new Error("Invalid username or password");
-//     }
-
-//     const responseBody = await response.json();
-
-//     return responseBody;
-// }
 
 // Private endpoint
 export const getCurrentUser = async () => {
@@ -80,8 +63,23 @@ export const getRecipe = async (id: string) => {
     return response;
 }
 
-export const createRecipe = async (request: CreateRecipeRequest) => {
+// Sends the recipe and its optional image in one multipart request:
+// a "recipe" part containing the JSON, and an "image" part containing the file
+export const createRecipe = async ({ recipe, image }: { recipe: CreateRecipeRequest; image?: File }): Promise<CreateRecipeResponse> => {
+    const formData = new FormData();
+    formData.append("recipe", new Blob([JSON.stringify(recipe)], { type: "application/json" }));
 
+    if (image) {
+        formData.append("image", image);
+    }
+
+    // Don't set Content-Type here - the browser sets multipart/form-data with the right boundary
+    const response = await apiFetch(baseRecipeUrl, {
+        method: "POST",
+        body: formData,
+    });
+
+    return response;
 }
 
 export const updateRecipe = async () => {
@@ -97,6 +95,21 @@ export const getIngredients = async (query: string) => {
         method: "GET",
         auth: false,
     });
+
+    return response;
+}
+
+export const createTag = async (request: CreateTagRequest) => {
+    const response = await apiFetch(baseTagUrl, {
+        method: "POST",
+        body: JSON.stringify(request),
+    });
+
+    return response;
+}
+
+export const getTags = async () => {
+    const response = await apiFetch(baseTagUrl);
 
     return response;
 }

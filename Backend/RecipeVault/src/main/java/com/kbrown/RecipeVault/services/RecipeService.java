@@ -11,7 +11,7 @@ import com.kbrown.RecipeVault.domain.CreateRecipeRequest;
 import com.kbrown.RecipeVault.domain.RemoveStepRequest;
 import com.kbrown.RecipeVault.domain.UpdateRecipeRequest;
 import com.kbrown.RecipeVault.domain.entities.Ingredient;
-import com.kbrown.RecipeVault.domain.entities.InstructionStep;
+import com.kbrown.RecipeVault.domain.entities.Step;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.User;
 
