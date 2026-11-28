@@ -3,14 +3,15 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
-import { login } from "@/lib/api";
 import { applyApiError } from "@/lib/apiFetch";
+import { useAuth } from "@/hooks/AuthContext";
 
 // class for styling inputs
 const inputClass = "w-full h-12 px-3 text-lg border rounded-md";
 
 export default function LoginForm() {
     const {register, handleSubmit, setError, formState: {errors, isValid}} = useForm<UserLoginRequest>();
+    const {login} = useAuth();
     const navigate = useNavigate();
 
     // Create the request from the form data, and send to the api.

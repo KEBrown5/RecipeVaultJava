@@ -14,6 +14,11 @@ export interface Recipe {
     tags?: string[];
 }
 
+export interface Tag {
+    id: string;
+    name: string;
+}
+
 export enum RecipeStatus {
     DRAFT = "DRAFT",
     PUBLISHED = "PUBLISHED",
@@ -60,7 +65,7 @@ export interface CreateRecipeRequest {
     status: RecipeStatus;
     publicity: PublicityStatusEnum;
     publisher: User;
-    tags?: string[] | null;
+    tags?: string[];
     steps: Step[];
     recipeIngredients: RecipeIngredientRequest[];
 }
@@ -160,4 +165,8 @@ export interface CreateUserRequest {
     email: string;
     password: string;
     passwordConfirm: string;
+}
+
+export interface CreateTagRequest {
+    name: string;
 }

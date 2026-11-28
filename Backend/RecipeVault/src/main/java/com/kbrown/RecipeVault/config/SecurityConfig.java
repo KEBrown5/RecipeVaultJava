@@ -92,6 +92,9 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/v1/users/createUser").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/v1/ingredients").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/v1/images/**").permitAll() // <img> tags can't send a token
+            // Spring forwards failed requests (e.g. validation errors) here; without this they turn into a 403
+            .requestMatchers("/error").permitAll()
             .anyRequest().authenticated()
         )
         .cors(Customizer.withDefaults()) // Reuses MVC CORS config

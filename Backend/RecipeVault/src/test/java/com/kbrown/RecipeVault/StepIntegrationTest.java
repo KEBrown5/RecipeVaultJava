@@ -21,7 +21,7 @@ import com.kbrown.RecipeVault.config.JpaConfiguration;
 import com.kbrown.RecipeVault.domain.AddStepRequest;
 import com.kbrown.RecipeVault.domain.RemoveStepRequest;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
-import com.kbrown.RecipeVault.domain.entities.InstructionStep;
+import com.kbrown.RecipeVault.domain.entities.Step;
 import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.User;
@@ -35,7 +35,7 @@ import jakarta.persistence.EntityManager;
 // + the same Spring/Jakarta imports as RecipeIngredientServiceContainerTest
 //   (@DataJpaTest, @AutoConfigureTestDatabase, @Import, @Autowired, EntityManager)
 // + your own types: RecipeService, RecipeServiceImpl, RecipeRepository, UserRepository,
-//   User, Recipe, InstructionStep, AddStepRequest, RemoveStepRequest, DraftStatusEnum,
+//   User, Recipe, Step, AddStepRequest, RemoveStepRequest, DraftStatusEnum,
 //   PublicityStatusEnum, PostgresTestcontainersConfig, JpaConfiguration
 
 @DataJpaTest (properties = "spring.jpa.hibernate.ddl-auto=create-drop")
@@ -68,8 +68,8 @@ class StepIntegrationTest {
     void addStep_firstStep_isNumberedOneAndPersisted() {
         Recipe result = service.addStep(owner.getId(), recipe.getId(), addRequest("Mix the batter"));
 
-        assertThat(result.getInstructionSteps())
-            .extracting(InstructionStep::getDescription)
+        assertThat(result.getSteps())
+            .extracting(Step::getDescription)
             .containsExactly("Mix the batter");
         assertThat(steps(recipe.getId())).containsExactly("1:Mix the batter");
     }
@@ -132,7 +132,7 @@ class StepIntegrationTest {
 
         Recipe result = service.removeStep(owner.getId(), recipe.getId(), ids.get(0));
 
-        assertThat(result.getInstructionSteps()).isEmpty();
+        assertThat(result.getSteps()).isEmpty();
         assertThat(steps(recipe.getId())).isEmpty();
     }
 
@@ -194,11 +194,11 @@ class StepIntegrationTest {
     }
 
     /** Reloads the recipe from the database and returns its steps ordered by step number. */
-    private List<InstructionStep> loadSteps(UUID recipeId) {
+    private List<Step> loadSteps(UUID recipeId) {
         flushAndClear();
         return recipeRepository.findById(recipeId).orElseThrow()
-            .getInstructionSteps().stream()
-            .sorted(Comparator.comparingInt(InstructionStep::getStepNumber))
+            .getSteps().stream()
+            .sorted(Comparator.comparingInt(Step::getStepNumber))
             .toList();
     }
 
@@ -210,7 +210,7 @@ class StepIntegrationTest {
     }
 
     private List<UUID> stepIds(UUID recipeId) {
-        return loadSteps(recipeId).stream().map(InstructionStep::getId).toList();
+        return loadSteps(recipeId).stream().map(Step::getId).toList();
     }
 
     private User newUser(String name) {

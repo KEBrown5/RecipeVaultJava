@@ -1,9 +1,10 @@
 package com.kbrown.RecipeVault.domain;
 
 import java.util.List;
+import java.util.Set;
 
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
-import com.kbrown.RecipeVault.domain.entities.InstructionStep;
+import com.kbrown.RecipeVault.domain.entities.Step;
 import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.RecipeIngredient;
 import com.kbrown.RecipeVault.domain.entities.Tag;
@@ -17,8 +18,8 @@ public class CreateRecipeRequest {
 
     public CreateRecipeRequest(String title, String description, int servings, int prepTime, int cookTime,
             String imageUrl, DraftStatusEnum status, PublicityStatusEnum publicity,
-            List<CreateInstructionStepRequest> steps, List<CreateRecipeIngredientRequest> recipeIngredients,
-            List<CreateTagRequest> tags) {
+            List<CreateStepRequest> steps, List<CreateRecipeIngredientRequest> recipeIngredients,
+            Set<String> tags) {
         this.title = title;
         this.description = description;
         this.servings = servings;
@@ -40,9 +41,9 @@ public class CreateRecipeRequest {
     private String imageUrl;
     private DraftStatusEnum status;
     private PublicityStatusEnum publicity;
-    private List<CreateInstructionStepRequest> steps;
+    private List<CreateStepRequest> steps;
     private List<CreateRecipeIngredientRequest> recipeIngredients;
-    private List<CreateTagRequest> tags;
+    private Set<String> tags;
 
     public String getTitle() {
         return title;
@@ -108,11 +109,11 @@ public class CreateRecipeRequest {
         this.publicity = publicity;
     }
 
-    public List<CreateInstructionStepRequest> getSteps() {
+    public List<CreateStepRequest> getSteps() {
         return steps;
     }
 
-    public void setSteps(List<CreateInstructionStepRequest> steps) {
+    public void setSteps(List<CreateStepRequest> steps) {
         this.steps = steps;
     }
 
@@ -124,11 +125,11 @@ public class CreateRecipeRequest {
         this.recipeIngredients = recipeIngredients;
     }
 
-    public List<CreateTagRequest> getTags() {
+    public Set<String> getTags() {
         return tags;
     }
 
-    public void setTags(List<CreateTagRequest> tags) {
+    public void setTags(Set<String> tags) {
         this.tags = tags;
     }
 }

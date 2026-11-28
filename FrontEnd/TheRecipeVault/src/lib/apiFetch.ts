@@ -1,7 +1,6 @@
 // TODO - This needs to only check for token validation on protected endpoints
 
-import type { FieldValues, UseFormSetError } from "react-hook-form";
-import type { Path } from "react-router";
+import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 
 interface ApiFetchOptions extends RequestInit {
     auth?: boolean; // defaults to true

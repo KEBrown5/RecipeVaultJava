@@ -1,14 +1,14 @@
 package com.kbrown.RecipeVault.domain.dtos.recipeDtos;
 
 import java.util.List;
+import java.util.Set;
 
 import org.hibernate.validator.constraints.Length;
 
 import com.kbrown.RecipeVault.domain.CreateRecipeIngredientRequest;
 import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.CreateRecipeIngredientRequestDto;
-import com.kbrown.RecipeVault.domain.dtos.tagDtos.TagDto;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
-import com.kbrown.RecipeVault.domain.entities.InstructionStep;
+import com.kbrown.RecipeVault.domain.entities.Step;
 import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.RecipeIngredient;
 import com.kbrown.RecipeVault.domain.entities.Tag;
@@ -30,7 +30,7 @@ public class CreateRecipeRequestDto {
             @Positive int servings, @Positive int prepTime, @Positive int cookTime, String imageUrl,
             @NotNull(message = "Recipe draft status cannot be null") DraftStatusEnum status,
             @NotNull(message = "Recipe publicity status cannot be null") PublicityStatusEnum publicity,
-            @Valid List<TagDto> tags, @Valid List<CreateStepRequestDto> steps,
+            Set<@NotBlank @Length(max = 100, message = "Tag names cannot exceed 100 characters") String> tags, @Valid List<CreateStepRequestDto> steps,
             @Valid List<CreateRecipeIngredientRequestDto> recipeIngredients) {
         this.title = title;
         this.description = description;
@@ -69,8 +69,9 @@ public class CreateRecipeRequestDto {
     @NotNull(message = "Recipe publicity status cannot be null")
     private PublicityStatusEnum publicity;
 
-    @Valid 
-    private List<TagDto> tags;
+    private Set<@NotBlank(message = "Tag names cannot be blank")
+            @Length(max = 100, message = "Tag names cannot exceed 100 characters") 
+            String> tags;
 
     @Valid 
     private List<CreateStepRequestDto> steps;
@@ -142,11 +143,11 @@ public class CreateRecipeRequestDto {
         this.publicity = publicity;
     }
 
-    public List<TagDto> getTags() {
+    public Set<String> getTags() {
         return tags;
     }
 
-    public void setTags(List<TagDto> tags) {
+    public void setTags(Set<String> tags) {
         this.tags = tags;
     }
 

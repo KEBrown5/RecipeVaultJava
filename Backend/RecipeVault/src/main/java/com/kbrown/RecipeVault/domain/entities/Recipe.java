@@ -103,11 +103,11 @@ public class Recipe {
     private User publisher;
 
     // OneToMany is used here to reference the steps associated with this recipe.
-    // We don't need a column for it, as the InstructionStep table already holds
+    // We don't need a column for it, as the Step table already holds
     // a foreign key column that we can reference with the recipe ID
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("stepNumber ASC")
-    private List<InstructionStep> instructionSteps = new ArrayList<>();
+    private List<Step> steps = new ArrayList<>();
 
     // Many to many relationship to ingredients, done through this join table
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -217,12 +217,12 @@ public class Recipe {
         this.publicity = publicity;
     }
 
-    public List<InstructionStep> getInstructionSteps() {
-        return instructionSteps;
+    public List<Step> getSteps() {
+        return steps;
     }
 
-    public void setInstructionSteps(List<InstructionStep> instructionSteps) {
-        this.instructionSteps = instructionSteps;
+    public void setSteps(List<Step> steps) {
+        this.steps = steps;
     }
 
     public List<RecipeIngredient> getRecipeIngredients() {

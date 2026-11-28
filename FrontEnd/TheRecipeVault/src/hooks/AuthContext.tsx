@@ -44,16 +44,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
 
         // Fetch and set the current user
+        // If the api call fails, the user will never be set
         try {
             const response = await getCurrentUser();
 
-            if (!response.ok) {
-                localStorage.removeItem("token");
-                setUser(null);
-                return;
-            }
-
-            setUser(await response.json());
+            setUser(response);
         } catch (error) {
             console.error(error);
             localStorage.removeItem("token");

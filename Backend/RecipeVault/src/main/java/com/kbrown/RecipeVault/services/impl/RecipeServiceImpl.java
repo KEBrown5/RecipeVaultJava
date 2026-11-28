@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.kbrown.RecipeVault.domain.AddStepRequest;
 import com.kbrown.RecipeVault.domain.CreateRecipeIngredientRequest;
 import com.kbrown.RecipeVault.domain.CreateRecipeRequest;
+import com.kbrown.RecipeVault.domain.CreateStepRequest;
 import com.kbrown.RecipeVault.domain.RemoveStepRequest;
 import com.kbrown.RecipeVault.domain.UpdateRecipeRequest;
 import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.CreateRecipeIngredientRequestDto;
@@ -18,7 +19,8 @@ import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.RecipeIngredient;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.Ingredient;
-import com.kbrown.RecipeVault.domain.entities.InstructionStep;
+import com.kbrown.RecipeVault.domain.entities.Step;
+import com.kbrown.RecipeVault.domain.entities.Tag;
 import com.kbrown.RecipeVault.domain.entities.User;
 import com.kbrown.RecipeVault.exceptions.RecipeUpdateException;
 import com.kbrown.RecipeVault.exceptions.UserNotFoundException;
@@ -28,6 +30,7 @@ import com.kbrown.RecipeVault.repositories.RecipeRepository;
 import com.kbrown.RecipeVault.repositories.UserRepository;
 import com.kbrown.RecipeVault.services.IngredientService;
 import com.kbrown.RecipeVault.services.RecipeService;
+import com.kbrown.RecipeVault.services.TagService;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -44,15 +47,17 @@ public class RecipeServiceImpl implements RecipeService {
     private final IngredientService ingredientService;
     private final IngredientRepository ingredientRepository;
     private final RecipeIngredientRepository recipeIngredientRepository;
+    private final TagService tagService;
 
     public RecipeServiceImpl(RecipeRepository recipeRepository, UserRepository userRepository,
             IngredientService ingredientService, IngredientRepository ingredientRepository,
-            RecipeIngredientRepository recipeIngredientRepository) {
+            RecipeIngredientRepository recipeIngredientRepository, TagService tagService) {
         this.recipeRepository = recipeRepository;
         this.userRepository = userRepository;
         this.ingredientService = ingredientService;
         this.ingredientRepository = ingredientRepository;
         this.recipeIngredientRepository = recipeIngredientRepository;
+        this.tagService = tagService;
     }
 
     @Override 
@@ -70,10 +75,20 @@ public class RecipeServiceImpl implements RecipeService {
         createdRecipe.setImageUrl(recipe.getImageUrl());
         createdRecipe.setStatus(recipe.getStatus());
         createdRecipe.setPublicity(recipe.getPublicity());
-        // TODO - Set tags here when thats done
+        createdRecipe.setTags(tagService.findOrCreateTags(userId, recipe.getTags()));
 
         // TODO - Update steps, only empty right now for testing
-        createdRecipe.setInstructionSteps(new ArrayList<>());
+        int stepCount = 1;
+        for (CreateStepRequest request : recipe.getSteps()) {
+            Step step = new Step();
+            step.setName(request.getName());
+            step.setDescription(request.getDescription());
+            step.setStepNumber(stepCount);
+            step.setRecipe(createdRecipe);
+            stepCount++;
+
+            createdRecipe.getSteps().add(step);
+        }
         
         for (CreateRecipeIngredientRequest request : recipe.getRecipeIngredients()) {
             Ingredient ingredient = ingredientService.findOrCreate(request.getName());
@@ -154,12 +169,12 @@ public class RecipeServiceImpl implements RecipeService {
     public Recipe addStep(UUID userId, UUID recipeId, AddStepRequest request) {
         Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId).orElseThrow();
 
-        InstructionStep step = new InstructionStep();
+        Step step = new Step();
         step.setDescription(request.getDescription());
-        step.setStepNumber(recipe.getInstructionSteps().size() + 1);
+        step.setStepNumber(recipe.getSteps().size() + 1);
         step.setRecipe(recipe);
 
-        recipe.getInstructionSteps().add(step);
+        recipe.getSteps().add(step);
 
         return recipeRepository.save(recipe);
     }
@@ -169,14 +184,14 @@ public class RecipeServiceImpl implements RecipeService {
     public Recipe removeStep(UUID userId, UUID recipeId, UUID stepId) {
         Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId).orElseThrow();
 
-        InstructionStep step = recipe.getInstructionSteps().stream()
+        Step step = recipe.getSteps().stream()
             .filter(s -> s.getId().equals(stepId)).findFirst().orElseThrow();
 
-        recipe.getInstructionSteps().remove(step);  
+        recipe.getSteps().remove(step);  
         step.setRecipe(null);  
 
-        for (int x = 0; x < recipe.getInstructionSteps().size(); x++) {
-            recipe.getInstructionSteps().get(x).setStepNumber(x + 1);
+        for (int x = 0; x < recipe.getSteps().size(); x++) {
+            recipe.getSteps().get(x).setStepNumber(x + 1);
         }
 
         return recipeRepository.save(recipe);
