@@ -69,7 +69,9 @@ public class CreateRecipeRequestDto {
     @NotNull(message = "Recipe publicity status cannot be null")
     private PublicityStatusEnum publicity;
 
-    private Set<@NotBlank(message = "Tag names cannot be blank") @Length(max = 100, message = "Tag names cannot exceed 100 characters") String> tags;
+    private Set<@NotBlank(message = "Tag names cannot be blank")
+            @Length(max = 100, message = "Tag names cannot exceed 100 characters") 
+            String> tags;
 
     @Valid 
     private List<CreateStepRequestDto> steps;

@@ -65,7 +65,7 @@ export interface CreateRecipeRequest {
     status: RecipeStatus;
     publicity: PublicityStatusEnum;
     publisher: User;
-    tags?: Tag[];
+    tags?: string[];
     steps: Step[];
     recipeIngredients: RecipeIngredientRequest[];
 }
