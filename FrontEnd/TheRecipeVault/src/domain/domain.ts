@@ -3,8 +3,8 @@ export interface Recipe {
     title: string;
     description?: string;
     servings: number;
-    preptime: number;
-    cooktime: number;
+    prepTime: number;
+    cookTime: number;
     createdAt?: Date;
     updatedAt?: Date;
     imageUrl?: string;
@@ -64,8 +64,7 @@ export interface CreateRecipeRequest {
     imageUrl?: string;
     status: RecipeStatus;
     publicity: PublicityStatusEnum;
-    publisher: User;
-    tags?: string[];
+    tagIds?: string[];               // IDs of existing tags (new tags are created through POST /tags first)
     steps: Step[];
     recipeIngredients: RecipeIngredientRequest[];
 }
@@ -83,16 +82,8 @@ export interface CreateRecipeResponse {
     updatedAt: Date;
 }
 
-export interface UpdateRecipeRequest {
-    id: string;
-    title: string;
-    description: string;
-    servings: number;
-    prepTime: number;
-    cookTime: number;
-    imageUrl: string;
-    status: RecipeStatus;
-}
+// Same body as create; the recipe's id goes in the URL, and imageUrl is always set by the backend
+export type UpdateRecipeRequest = CreateRecipeRequest;
 
 export interface UpdateRecipeResponse {
     id: string;
@@ -107,16 +98,24 @@ export interface UpdateRecipeResponse {
     updatedAt: Date;
 }
 
+// Matches the backend's RecipeDto (GET /recipes/{id}).
+// steps, recipeIngredients, tags and publicity are optional because the backend
+// doesn't send them yet - the edit page uses them as soon as it does
 export interface GetRecipeDetailsResponse {
     id: string;
     title: string;
-    description: string;
+    description?: string;
     servings: number;
     prepTime: number;
     cookTime: number;
-    imageUrl: string;
+    imageUrl?: string;
+    status: RecipeStatus;
     createdAt: Date;
     updatedAt: Date;
+    publicity?: PublicityStatusEnum;
+    tags?: Tag[];
+    steps?: Step[];
+    recipeIngredients?: RecipeIngredientRequest[];
 }
 
 export interface SpringBootPagination<T> {

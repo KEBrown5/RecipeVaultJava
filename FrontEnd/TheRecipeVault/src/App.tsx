@@ -4,7 +4,7 @@ import NavMenu from "./components/NavMenu";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import ProtectedRoute from "./components/ProtectedRoute";
-import CreateRecipePage from "./pages/CreateRecipePage";
+import RecipeEditorPage from "./pages/RecipeEditorPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import PublicRecipesPage from "./pages/PublicRecipesPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -26,9 +26,12 @@ export default function App() {
           {/* AUTH IS TURNED OFF FOR TESTING RIGHT NOW. RE-ENABLE LATER */}
           {/* <Route 
             path = "/createRecipe" 
-            element = {<ProtectedRoute><CreateRecipePage /></ProtectedRoute>} 
+            element = {<ProtectedRoute><RecipeEditorPage /></ProtectedRoute>} 
           /> */}
-          <Route path = "/createRecipe" element = {<CreateRecipePage />} />
+          {/* Same page for both: no id = blank form, id = form filled with that recipe.
+              The different keys make React start a fresh form when switching between them */}
+          <Route path = "/createRecipe" element = {<RecipeEditorPage key = "create" />} />
+          <Route path = "/recipes/:id/edit" element = {<RecipeEditorPage key = "edit" />} />
           <Route path = "*" element = {<NotFoundPage />} />
         </Routes>
       </main>

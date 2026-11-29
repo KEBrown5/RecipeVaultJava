@@ -15,6 +15,7 @@ public interface TagService {
 
     Page<Tag> getTagsForUser(UUID userId, Pageable pageable);
 
-    // Returns the owner's tags matching the given names, creating any that don't exist yet
-    Set<Tag> findOrCreateTags(UUID userId, Set<String> names);
+    // Returns the given tags, all of which must belong to the user.
+    // Throws TagNotFoundException if any ID is unknown or owned by someone else
+    Set<Tag> getTagsForUserByIds(UUID userId, Set<UUID> tagIds);
 }

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -23,6 +24,7 @@ import com.kbrown.RecipeVault.config.JpaConfiguration;
 import com.kbrown.RecipeVault.domain.CreateRecipeIngredientRequest;
 import com.kbrown.RecipeVault.domain.CreateRecipeRequest;
 import com.kbrown.RecipeVault.domain.CreateStepRequest;
+import com.kbrown.RecipeVault.domain.CreateTagRequest;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
@@ -37,6 +39,7 @@ import com.kbrown.RecipeVault.repositories.StepRepository;
 import com.kbrown.RecipeVault.repositories.TagRepository;
 import com.kbrown.RecipeVault.repositories.UserRepository;
 import com.kbrown.RecipeVault.services.RecipeService;
+import com.kbrown.RecipeVault.services.TagService;
 import com.kbrown.RecipeVault.services.impl.IngredientServiceImpl;
 import com.kbrown.RecipeVault.services.impl.RecipeServiceImpl;
 import com.kbrown.RecipeVault.services.impl.TagServiceImpl;
@@ -53,6 +56,7 @@ import jakarta.persistence.EntityManager;
 class RecipeIntegrationTest {
 
     @Autowired RecipeService recipeService;
+    @Autowired TagService tagService;
 
     @Autowired RecipeRepository recipeRepository;
     @Autowired UserRepository userRepository;
@@ -105,13 +109,12 @@ class RecipeIntegrationTest {
 
         createRecipeRequest.setRecipeIngredients(createRecipeIngredientRequests);
 
-        Set<String> tags = Set.of(
-            "TagOne",
-            "TagTwo",
-            "TagThree"
-        );
+        // Tags are created on their own first; the recipe only references them by ID
+        Set<UUID> tagIds = Set.of("TagOne", "TagTwo", "TagThree").stream()
+            .map(name -> tagService.createTagForUser(user.getId(), new CreateTagRequest(name)).getId())
+            .collect(Collectors.toSet());
 
-        createRecipeRequest.setTags(tags);
+        createRecipeRequest.setTagIds(tagIds);
 
         // Save the recipe, clear it from the memory cache so that later lookups
         // pull from the database instead
@@ -170,6 +173,7 @@ class RecipeIntegrationTest {
         }
 
         assertEquals(3, recipe.getTags().size());
+        assertEquals(tagIds, recipe.getTags().stream().map(Tag::getId).collect(Collectors.toSet()));
         // TagService normalizes names to lowercase
         assertEquals(Set.of("tagone", "tagtwo", "tagthree"),
             recipe.getTags().stream().map(Tag::getName).collect(Collectors.toSet()));

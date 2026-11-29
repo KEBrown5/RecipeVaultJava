@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -29,6 +28,7 @@ import com.kbrown.RecipeVault.domain.dtos.recipeDtos.RecipeDto;
 import com.kbrown.RecipeVault.domain.dtos.recipeDtos.UpdateRecipeRequestDto;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.User;
+import com.kbrown.RecipeVault.exceptions.RecipeNotFoundException;
 import com.kbrown.RecipeVault.mappers.RecipeMapper;
 import com.kbrown.RecipeVault.services.ImageStorageService;
 import com.kbrown.RecipeVault.services.RecipeService;
@@ -80,14 +80,42 @@ public class RecipeController {
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
     }
 
-    // Update the given recipe for the currently authenticated user
-    @PutMapping(path = "/update/{id}")
-    public ResponseEntity<RecipeDto> updateRecipe(@PathVariable UUID id, @RequestAttribute UUID userId, @Valid @RequestBody UpdateRecipeRequestDto dto) {
+    // Update the given recipe for the currently authenticated user.
+    // Multipart like create: a "recipe" part holding the JSON, and an optional "image" part.
+    // Without an image the recipe keeps its current one; with one, the old file is replaced
+    @PutMapping(path = "/update/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<RecipeDto> updateRecipe(
+            @PathVariable UUID id,
+            @RequestAttribute UUID userId,
+            @Valid @RequestPart("recipe") UpdateRecipeRequestDto dto,
+            @RequestPart(value = "image", required = false) MultipartFile image) {
         UpdateRecipeRequest updateRecipeRequest = recipeMapper.fromUpdateRecipeRequestDto(dto);
-        Recipe updatedRecipe = recipeService.updateRecipeForUser(userId, id, updateRecipeRequest);
-        RecipeDto responseDto = recipeMapper.toRecipeDto(updatedRecipe);
 
-        return ResponseEntity.ok(responseDto);
+        // Remember the current image so it can be deleted once the new one is saved.
+        // Also 404s before storing a file for a recipe that doesn't exist
+        String oldImageUrl = recipeService.getRecipeForUser(userId, id)
+            .orElseThrow(() -> new RecipeNotFoundException(String.format("Recipe with ID '%s' not found", id)))
+            .getImageUrl();
+
+        // The image URL is always set by the server, never taken from the client
+        String newImageUrl = (image != null && !image.isEmpty()) ? imageStorageService.store(image) : null;
+        updateRecipeRequest.setImageUrl(newImageUrl);
+
+        Recipe updatedRecipe;
+        try {
+            updatedRecipe = recipeService.updateRecipeForUser(userId, id, updateRecipeRequest);
+        } catch (RuntimeException ex) {
+            // Recipe wasn't updated, so don't leave the new image behind
+            imageStorageService.deleteByUrl(newImageUrl);
+            throw ex;
+        }
+
+        // Only delete the old file after the update has been saved
+        if (newImageUrl != null) {
+            imageStorageService.deleteByUrl(oldImageUrl);
+        }
+
+        return ResponseEntity.ok(recipeMapper.toRecipeDto(updatedRecipe));
     }
 
     // Delete the given recipe for the currently authenticated user

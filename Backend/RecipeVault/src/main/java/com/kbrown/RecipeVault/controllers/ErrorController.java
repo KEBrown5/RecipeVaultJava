@@ -10,6 +10,11 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import com.kbrown.RecipeVault.domain.dtos.exceptionDtos.ApiErrorResponseDto;
 import com.kbrown.RecipeVault.exceptions.AuthException;
 import com.kbrown.RecipeVault.exceptions.ImageStorageException;
+import com.kbrown.RecipeVault.exceptions.IngredientNotFoundException;
+import com.kbrown.RecipeVault.exceptions.RecipeNotFoundException;
+import com.kbrown.RecipeVault.exceptions.StepNotFoundException;
+import com.kbrown.RecipeVault.exceptions.TagException;
+import com.kbrown.RecipeVault.exceptions.TagNotFoundException;
 import com.kbrown.RecipeVault.exceptions.UserException;
 
 @RestController 
@@ -42,6 +47,27 @@ public class ErrorController {
         error.setStatus(HttpStatus.CONTENT_TOO_LARGE.value());
         error.setMessage("Image is too large (max 5MB)");
         return new ResponseEntity<>(error, HttpStatus.CONTENT_TOO_LARGE);
+    }
+
+    // Recipe, step or ingredient doesn't exist. For recipes, "belongs to another user"
+    // gives the same 404, so the response doesn't reveal whether someone else's recipe exists
+    @ExceptionHandler({RecipeNotFoundException.class, StepNotFoundException.class, IngredientNotFoundException.class,
+        TagNotFoundException.class})
+    public ResponseEntity<ApiErrorResponseDto> handleNotFoundException(Exception ex) {
+        ApiErrorResponseDto error = new ApiErrorResponseDto();
+        error.setStatus(HttpStatus.NOT_FOUND.value());
+        error.setMessage(ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    // Blank or duplicate tag name. TagNotFoundException is a subclass, but the more specific
+    // handler above wins for it
+    @ExceptionHandler(TagException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleTagException(Exception ex) {
+        ApiErrorResponseDto error = new ApiErrorResponseDto();
+        error.setStatus(HttpStatus.BAD_REQUEST.value());
+        error.setMessage(ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(AuthException.class)

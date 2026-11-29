@@ -1,12 +1,6 @@
-import type { CreateTagRequest } from '@/domain/domain';
+import type { SpringBootPagination, Tag } from '@/domain/domain';
 import { createTag, getTags } from '@/lib/api';
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-  QueryClient,
-  QueryClientProvider,
-} from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 export const tagKeys = {
     all: ["tags"] as const,
@@ -19,7 +13,16 @@ export function useTags() {
 }
 
 export function useCreateTag() {
-  const queryClient = useQueryClient();
-  return useMutation({mutationFn: createTag, onSuccess: () => queryClient.invalidateQueries({queryKey: tagKeys.all})});
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: createTag,
+        onSuccess: (created: Tag) => {
+            // Put the new tag in the cached list right away so the picker can show its name
+            // without waiting for the refetch below
+            queryClient.setQueryData<SpringBootPagination<Tag>>(tagKeys.list(), old =>
+                old ? { ...old, content: [...old.content, created] } : old,
+            );
+            queryClient.invalidateQueries({queryKey: tagKeys.all});
+        },
+    });
 }
-

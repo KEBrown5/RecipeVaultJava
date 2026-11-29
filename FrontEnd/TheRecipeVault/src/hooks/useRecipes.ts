@@ -1,4 +1,4 @@
-import { createRecipe, getRecipe, getRecipes } from '@/lib/api'
+import { createRecipe, getRecipe, getRecipes, updateRecipe } from '@/lib/api'
 import {
   useQuery,
   useMutation,
@@ -21,8 +21,9 @@ export function useRecipes() {
     return useQuery({queryKey: recipeKeys.list(), queryFn: getRecipes});
 }
 
-export function useRecipe(id: string) {
-    return useQuery({queryKey: recipeKeys.detail(id), queryFn: () => getRecipe(id)});
+// Only fetches when an id is given, so the create page can call it with no id
+export function useRecipe(id?: string) {
+    return useQuery({queryKey: recipeKeys.detail(id ?? ""), queryFn: () => getRecipe(id!), enabled: !!id});
 }
 
 export function useCreateRecipe() {
@@ -31,7 +32,9 @@ export function useCreateRecipe() {
 }
 
 export function useUpdateRecipe() {
-
+    const queryClient = useQueryClient();
+    // recipeKeys.all covers both the list and every detail query
+    return useMutation({mutationFn: updateRecipe, onSuccess: () => queryClient.invalidateQueries({queryKey: recipeKeys.all})});
 }
 
 export function useDeleteRecipe() {

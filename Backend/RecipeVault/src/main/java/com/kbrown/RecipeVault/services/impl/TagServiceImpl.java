@@ -3,12 +3,9 @@ package com.kbrown.RecipeVault.services.impl;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -16,24 +13,20 @@ import com.kbrown.RecipeVault.domain.CreateTagRequest;
 import com.kbrown.RecipeVault.domain.entities.Tag;
 import com.kbrown.RecipeVault.domain.entities.User;
 import com.kbrown.RecipeVault.exceptions.TagException;
+import com.kbrown.RecipeVault.exceptions.TagNotFoundException;
 import com.kbrown.RecipeVault.exceptions.UserNotFoundException;
 import com.kbrown.RecipeVault.repositories.TagRepository;
 import com.kbrown.RecipeVault.repositories.UserRepository;
 import com.kbrown.RecipeVault.services.TagService;
-import com.kbrown.RecipeVault.services.UserService;
-
-import jakarta.transaction.Transactional;
 
 @Service 
 public class TagServiceImpl implements TagService {
     private final TagRepository tagRepository;
     private final UserRepository userRepository;
-    private final UserService userService;
 
-    public TagServiceImpl(TagRepository tagRepository, UserRepository userRepository, UserService userService) {
+    public TagServiceImpl(TagRepository tagRepository, UserRepository userRepository) {
         this.tagRepository = tagRepository;
         this.userRepository = userRepository;
-        this.userService = userService;
     }
 
     @Override 
@@ -63,33 +56,17 @@ public class TagServiceImpl implements TagService {
     }
 
     @Override
-    @Transactional
-    public Set<Tag> findOrCreateTags(UUID userId, Set<String> names) {
-        if (names == null || names.isEmpty()) {
+    public Set<Tag> getTagsForUserByIds(UUID userId, Set<UUID> tagIds) {
+        if (tagIds == null || tagIds.isEmpty()) {
             return new HashSet<>();
         }
 
-        Set<String> normalizedNames = names.stream()
-            .map(this::normalizeName)
-            .filter(Objects::nonNull)
-            .collect(Collectors.toSet());
+        // Filtering by owner means another user's tag ID is treated the same as one that doesn't exist
+        Set<Tag> tags = new HashSet<>(tagRepository.findByOwnerIdAndIdIn(userId, tagIds));
 
-        if (normalizedNames.isEmpty()) {
-            return new HashSet<>();
+        if (tags.size() != tagIds.size()) {
+            throw new TagNotFoundException("One or more tags were not found");
         }
-
-        Set<Tag> tags = new HashSet<>(tagRepository.findByOwnerIdAndNameIn(userId, normalizedNames));
-
-        Set<String> existingNames = tags.stream()
-            .map(Tag::getName)
-            .collect(Collectors.toSet());
-
-        List<Tag> newTags = normalizedNames.stream()
-            .filter(name -> !existingNames.contains(name))
-            .map(name -> new Tag(null, name, userService.getUserById(userId)))
-            .toList();
-
-        tags.addAll(tagRepository.saveAll(newTags));
 
         return tags;
     }

@@ -9,7 +9,6 @@ import LoginPage from './pages/LoginPage.tsx';
 import RegisterPage from './pages/RegisterPage.tsx';
 import ProtectedRoute from './components/ProtectedRoute.tsx';
 import RecipesPage from './pages/RecipesPage.tsx';
-import CreateRecipePage from './pages/CreateRecipePage.tsx';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const queryClient = new QueryClient({

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.kbrown.RecipeVault.domain.CreateIngredientRequest;
 import com.kbrown.RecipeVault.domain.entities.Ingredient;
+import com.kbrown.RecipeVault.exceptions.IngredientNotFoundException;
 import com.kbrown.RecipeVault.repositories.IngredientRepository;
 import com.kbrown.RecipeVault.services.IngredientService;
 
@@ -42,7 +43,8 @@ public class IngredientServiceImpl implements IngredientService {
 
     @Override 
     public void deleteIngredient(UUID ingredientId) {
-        Ingredient ingredient = ingredientRepository.findById(ingredientId).orElseThrow();
+        Ingredient ingredient = ingredientRepository.findById(ingredientId)
+            .orElseThrow(() -> new IngredientNotFoundException(String.format("Ingredient with ID '%s' not found", ingredientId)));
 
         ingredientRepository.delete(ingredient);
     }

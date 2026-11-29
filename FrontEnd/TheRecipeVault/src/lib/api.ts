@@ -1,4 +1,4 @@
-import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, UserLoginRequest } from "@/domain/domain";
+import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, SpringBootPagination, Tag, UpdateRecipeRequest, UpdateRecipeResponse, UserLoginRequest } from "@/domain/domain";
 import { apiFetch } from "./apiFetch";
 
 const baseRecipeUrl = "http://localhost:8080/api/v1/recipes";
@@ -57,15 +57,15 @@ export const getRecipes = async () => {
     return response;
 }
 
-export const getRecipe = async (id: string) => {
+export const getRecipe = async (id: string): Promise<GetRecipeDetailsResponse> => {
     const response = await apiFetch(baseRecipeUrl + `/${id}`)
 
     return response;
 }
 
-// Sends the recipe and its optional image in one multipart request:
-// a "recipe" part containing the JSON, and an "image" part containing the file
-export const createRecipe = async ({ recipe, image }: { recipe: CreateRecipeRequest; image?: File }): Promise<CreateRecipeResponse> => {
+// Builds the multipart body that create and update both expect:
+// a "recipe" part containing the JSON, and an optional "image" part containing the file
+const toRecipeFormData = (recipe: CreateRecipeRequest, image?: File) => {
     const formData = new FormData();
     formData.append("recipe", new Blob([JSON.stringify(recipe)], { type: "application/json" }));
 
@@ -73,17 +73,27 @@ export const createRecipe = async ({ recipe, image }: { recipe: CreateRecipeRequ
         formData.append("image", image);
     }
 
-    // Don't set Content-Type here - the browser sets multipart/form-data with the right boundary
+    return formData;
+}
+
+// Don't set Content-Type on these - the browser sets multipart/form-data with the right boundary
+export const createRecipe = async ({ recipe, image }: { recipe: CreateRecipeRequest; image?: File }): Promise<CreateRecipeResponse> => {
     const response = await apiFetch(baseRecipeUrl, {
         method: "POST",
-        body: formData,
+        body: toRecipeFormData(recipe, image),
     });
 
     return response;
 }
 
-export const updateRecipe = async () => {
+// Without an image the recipe keeps its current one; with one, the backend replaces it
+export const updateRecipe = async ({ id, recipe, image }: { id: string; recipe: UpdateRecipeRequest; image?: File }): Promise<UpdateRecipeResponse> => {
+    const response = await apiFetch(baseRecipeUrl + `/update/${id}`, {
+        method: "PUT",
+        body: toRecipeFormData(recipe, image),
+    });
 
+    return response;
 }
 
 export const deleteRecipe = async () => {
@@ -99,7 +109,7 @@ export const getIngredients = async (query: string) => {
     return response;
 }
 
-export const createTag = async (request: CreateTagRequest) => {
+export const createTag = async (request: CreateTagRequest): Promise<Tag> => {
     const response = await apiFetch(baseTagUrl, {
         method: "POST",
         body: JSON.stringify(request),
@@ -108,8 +118,9 @@ export const createTag = async (request: CreateTagRequest) => {
     return response;
 }
 
-export const getTags = async () => {
-    const response = await apiFetch(baseTagUrl);
+// Asks for a large page so the tag picker sees all of the user's tags, not just Spring's default 20
+export const getTags = async (): Promise<SpringBootPagination<Tag>> => {
+    const response = await apiFetch(baseTagUrl + "?size=1000");
 
     return response;
 }

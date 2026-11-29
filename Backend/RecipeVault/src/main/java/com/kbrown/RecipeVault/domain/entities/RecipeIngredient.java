@@ -1,5 +1,6 @@
 package com.kbrown.RecipeVault.domain.entities;
 
+import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -88,5 +89,18 @@ public class RecipeIngredient {
         this.unit = unit;
     }
 
-    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof RecipeIngredient that)) return false;
+        return ingredient != null && that.ingredient != null
+            && Objects.equals(ingredient.getId(), that.ingredient.getId())
+            && Objects.equals(recipe == null ? null : recipe.getId(),
+                            that.recipe == null ? null : that.recipe.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(ingredient == null ? null : ingredient.getId());
+    }
 }
