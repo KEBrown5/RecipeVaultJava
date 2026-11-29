@@ -1,10 +1,14 @@
 package com.kbrown.RecipeVault.domain.dtos.recipeDtos;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import com.kbrown.RecipeVault.domain.dtos.authDtos.UserDto;
+import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.CreateRecipeIngredientRequestDto;
+import com.kbrown.RecipeVault.domain.dtos.tagDtos.TagDto;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
+import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 
 public class RecipeDto {
 
@@ -39,6 +43,10 @@ public class RecipeDto {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private DraftStatusEnum status;
+    private PublicityStatusEnum publicity;
+    private List<TagDto> tags;
+    private List<CreateStepRequestDto> steps;
+    private List<CreateRecipeIngredientRequestDto> recipeIngredients;
     
     public UUID getId() {
         return id;

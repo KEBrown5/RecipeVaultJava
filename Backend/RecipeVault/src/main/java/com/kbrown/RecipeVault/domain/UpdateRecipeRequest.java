@@ -1,8 +1,11 @@
 package com.kbrown.RecipeVault.domain;
 
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
+import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 
 public class UpdateRecipeRequest {
 
@@ -11,7 +14,9 @@ public class UpdateRecipeRequest {
     }
 
     public UpdateRecipeRequest(UUID id, String title, String description, int servings, int prepTime, int cookTime,
-            String imageUrl, DraftStatusEnum status) {
+            String imageUrl, DraftStatusEnum status, PublicityStatusEnum publicity,
+            List<CreateStepRequest> steps, List<CreateRecipeIngredientRequest> recipeIngredients,
+            Set<UUID> tagIds) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -20,6 +25,10 @@ public class UpdateRecipeRequest {
         this.cookTime = cookTime;
         this.imageUrl = imageUrl;
         this.status = status;
+        this.publicity = publicity;
+        this.steps = steps;
+        this.recipeIngredients = recipeIngredients;
+        this.tagIds = tagIds;
     }
 
     private UUID id;
@@ -30,6 +39,10 @@ public class UpdateRecipeRequest {
     private int cookTime;
     private String imageUrl;
     private DraftStatusEnum status;
+    private PublicityStatusEnum publicity;
+    private List<CreateStepRequest> steps;
+    private List<CreateRecipeIngredientRequest> recipeIngredients;
+    private Set<UUID> tagIds;
 
     public UUID getId() {
         return id;
@@ -93,5 +106,37 @@ public class UpdateRecipeRequest {
 
     public void setStatus(DraftStatusEnum status) {
         this.status = status;
+    }
+
+    public PublicityStatusEnum getPublicity() {
+        return publicity;
+    }
+
+    public void setPublicity(PublicityStatusEnum publicity) {
+        this.publicity = publicity;
+    }
+
+    public List<CreateStepRequest> getSteps() {
+        return steps;
+    }
+
+    public void setSteps(List<CreateStepRequest> steps) {
+        this.steps = steps;
+    }
+
+    public List<CreateRecipeIngredientRequest> getRecipeIngredients() {
+        return recipeIngredients;
+    }
+
+    public void setRecipeIngredients(List<CreateRecipeIngredientRequest> recipeIngredients) {
+        this.recipeIngredients = recipeIngredients;
+    }
+
+    public Set<UUID> getTagIds() {
+        return tagIds;
+    }
+
+    public void setTagIds(Set<UUID> tagIds) {
+        this.tagIds = tagIds;
     }
 }

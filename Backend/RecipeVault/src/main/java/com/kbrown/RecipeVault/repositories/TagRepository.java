@@ -19,5 +19,5 @@ public interface TagRepository extends JpaRepository<Tag, UUID> {
 
     Page<Tag> findByOwnerId(UUID userId, Pageable pageable);
 
-    List<Tag> findByOwnerIdAndNameIn(UUID userId, Collection<String> names);
+    List<Tag> findByOwnerIdAndIdIn(UUID userId, Collection<UUID> ids);
 }

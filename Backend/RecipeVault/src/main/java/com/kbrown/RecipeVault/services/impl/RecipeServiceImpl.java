@@ -22,7 +22,9 @@ import com.kbrown.RecipeVault.domain.entities.Ingredient;
 import com.kbrown.RecipeVault.domain.entities.Step;
 import com.kbrown.RecipeVault.domain.entities.Tag;
 import com.kbrown.RecipeVault.domain.entities.User;
+import com.kbrown.RecipeVault.exceptions.RecipeNotFoundException;
 import com.kbrown.RecipeVault.exceptions.RecipeUpdateException;
+import com.kbrown.RecipeVault.exceptions.StepNotFoundException;
 import com.kbrown.RecipeVault.exceptions.UserNotFoundException;
 import com.kbrown.RecipeVault.repositories.IngredientRepository;
 import com.kbrown.RecipeVault.repositories.RecipeIngredientRepository;
@@ -75,9 +77,8 @@ public class RecipeServiceImpl implements RecipeService {
         createdRecipe.setImageUrl(recipe.getImageUrl());
         createdRecipe.setStatus(recipe.getStatus());
         createdRecipe.setPublicity(recipe.getPublicity());
-        createdRecipe.setTags(tagService.findOrCreateTags(userId, recipe.getTags()));
+        createdRecipe.setTags(tagService.getTagsForUserByIds(userId, recipe.getTagIds()));
 
-        // TODO - Update steps, only empty right now for testing
         int stepCount = 1;
         for (CreateStepRequest request : recipe.getSteps()) {
             Step step = new Step();
@@ -107,23 +108,46 @@ public class RecipeServiceImpl implements RecipeService {
     @Override
     @Transactional 
     public Recipe updateRecipeForUser(UUID userId, UUID recipeId, UpdateRecipeRequest recipe) {
-        if (null == recipe.getId()) {
-            throw new RecipeUpdateException("Recipe ID cannot be null");
-        }
-
-        if (!recipeId.equals(recipe.getId())) {
-            throw new RecipeUpdateException("Cannot update recipe ID");
-        }
-
-        Recipe existingRecipe = recipeRepository.findByPublisherIdAndId(userId, recipeId).orElseThrow();
+        Recipe existingRecipe = recipeRepository.findByPublisherIdAndId(userId, recipeId)
+            .orElseThrow(() -> new RecipeNotFoundException(String.format("Recipe with ID '%s' not found", recipeId)));
 
         existingRecipe.setTitle(recipe.getTitle());
         existingRecipe.setDescription(recipe.getDescription());
         existingRecipe.setServings(recipe.getServings());
         existingRecipe.setPrepTime(recipe.getPrepTime());
         existingRecipe.setCookTime(recipe.getCookTime());
-        existingRecipe.setImageUrl(recipe.getImageUrl());
+        // imageUrl is only set when a new image was uploaded; otherwise keep the current one
+        if (recipe.getImageUrl() != null) {
+            existingRecipe.setImageUrl(recipe.getImageUrl());
+        }
         existingRecipe.setStatus(recipe.getStatus());
+        existingRecipe.setPublicity(recipe.getPublicity());
+        existingRecipe.setTags(tagService.getTagsForUserByIds(userId, recipe.getTagIds()));
+
+        existingRecipe.getSteps().clear();
+        existingRecipe.getRecipeIngredients().clear();
+        recipeRepository.flush(); // May not need
+
+        int stepCount = 1;
+        for (CreateStepRequest request : recipe.getSteps()) {
+            Step step = new Step();
+            step.setName(request.getName());
+            step.setDescription(request.getDescription());
+            step.setStepNumber(stepCount);
+            step.setRecipe(existingRecipe);
+            stepCount++;
+
+            existingRecipe.getSteps().add(step);
+        }
+
+        for (CreateRecipeIngredientRequest request : recipe.getRecipeIngredients()) {          
+            Ingredient ingredient = ingredientService.findOrCreate(request.getName());
+
+            RecipeIngredient ri = new RecipeIngredient(existingRecipe, ingredient);
+            ri.setQuantity(request.getQuantity());
+            ri.setUnit(request.getUnit());
+            existingRecipe.getRecipeIngredients().add(ri);
+        }
 
         return recipeRepository.save(existingRecipe);
     }
@@ -167,7 +191,8 @@ public class RecipeServiceImpl implements RecipeService {
     @Override
     @Transactional 
     public Recipe addStep(UUID userId, UUID recipeId, AddStepRequest request) {
-        Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId).orElseThrow();
+        Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId)
+            .orElseThrow(() -> new RecipeNotFoundException(String.format("Recipe with ID '%s' not found", recipeId)));
 
         Step step = new Step();
         step.setDescription(request.getDescription());
@@ -182,10 +207,12 @@ public class RecipeServiceImpl implements RecipeService {
     @Override 
     @Transactional 
     public Recipe removeStep(UUID userId, UUID recipeId, UUID stepId) {
-        Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId).orElseThrow();
+        Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId)
+            .orElseThrow(() -> new RecipeNotFoundException(String.format("Recipe with ID '%s' not found", recipeId)));
 
         Step step = recipe.getSteps().stream()
-            .filter(s -> s.getId().equals(stepId)).findFirst().orElseThrow();
+            .filter(s -> s.getId().equals(stepId)).findFirst()
+            .orElseThrow(() -> new StepNotFoundException(String.format("Step with ID '%s' not found", stepId)));
 
         recipe.getSteps().remove(step);  
         step.setRecipe(null);  

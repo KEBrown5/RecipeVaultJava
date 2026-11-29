@@ -2,12 +2,12 @@ package com.kbrown.RecipeVault.domain;
 
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.Step;
 import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.RecipeIngredient;
-import com.kbrown.RecipeVault.domain.entities.Tag;
 import com.kbrown.RecipeVault.domain.entities.User;
 
 public class CreateRecipeRequest {
@@ -19,7 +19,7 @@ public class CreateRecipeRequest {
     public CreateRecipeRequest(String title, String description, int servings, int prepTime, int cookTime,
             String imageUrl, DraftStatusEnum status, PublicityStatusEnum publicity,
             List<CreateStepRequest> steps, List<CreateRecipeIngredientRequest> recipeIngredients,
-            Set<String> tags) {
+            Set<UUID> tagIds) {
         this.title = title;
         this.description = description;
         this.servings = servings;
@@ -30,7 +30,7 @@ public class CreateRecipeRequest {
         this.publicity = publicity;
         this.steps = steps;
         this.recipeIngredients = recipeIngredients;
-        this.tags = tags;
+        this.tagIds = tagIds;
     }
 
     private String title;
@@ -43,7 +43,7 @@ public class CreateRecipeRequest {
     private PublicityStatusEnum publicity;
     private List<CreateStepRequest> steps;
     private List<CreateRecipeIngredientRequest> recipeIngredients;
-    private Set<String> tags;
+    private Set<UUID> tagIds;
 
     public String getTitle() {
         return title;
@@ -125,11 +125,11 @@ public class CreateRecipeRequest {
         this.recipeIngredients = recipeIngredients;
     }
 
-    public Set<String> getTags() {
-        return tags;
+    public Set<UUID> getTagIds() {
+        return tagIds;
     }
 
-    public void setTags(Set<String> tags) {
-        this.tags = tags;
+    public void setTagIds(Set<UUID> tagIds) {
+        this.tagIds = tagIds;
     }
 }
