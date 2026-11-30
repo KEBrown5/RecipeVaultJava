@@ -6,7 +6,7 @@ import LoginPage from "./pages/LoginPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import RecipeEditorPage from "./pages/RecipeEditorPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import PublicRecipesPage from "./pages/PublicRecipesPage";
+import PublicRecipesPage from "./pages/PublicRecipePage";
 import RegisterPage from "./pages/RegisterPage";
 import RecipePage from "./pages/RecipePage";
 import ProfilePage from "./pages/ProfilePage";

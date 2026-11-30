@@ -12,21 +12,31 @@ import org.springframework.stereotype.Repository;
 
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
+import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 
-@Repository 
+@Repository
 public interface RecipeRepository extends JpaRepository<Recipe, UUID> {
     Optional<Recipe> findByPublisherIdAndId(UUID userId, UUID recipeId);
 
     Optional<Recipe> findByIdAndStatus(UUID recipeId, DraftStatusEnum status);
 
+    Optional<Recipe> findByIdAndStatusAndPublicity(UUID recipeId, DraftStatusEnum status, PublicityStatusEnum publicity);
+
     Page<Recipe> findByPublisherId(UUID userId, Pageable pageable);
 
     Page<Recipe> findByStatus(DraftStatusEnum status, Pageable pageable);
 
+    Page<Recipe> findByStatusAndPublicity(DraftStatusEnum status, PublicityStatusEnum publicity, Pageable pageable);
+
+    // Public page for a logged-in user: everyone's published public recipes except their own
+    Page<Recipe> findByStatusAndPublicityAndPublisherIdNot(DraftStatusEnum status, PublicityStatusEnum publicity,
+            UUID userId, Pageable pageable);
+
     Page<Recipe> findByStatusAndPublisherId(DraftStatusEnum status, UUID userId, Pageable pageable);
 
-    
+    // Used to check image access without loading the recipe
+    boolean existsByImageUrlAndPublisherId(String imageUrl, UUID userId);
 
-    // TODO - update this search function
-    // Page<Recipe> searchRecipes(String query, Pageable pageable);
+    boolean existsByImageUrlAndStatusAndPublicity(String imageUrl, DraftStatusEnum status, PublicityStatusEnum publicity);
+
 }
