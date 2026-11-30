@@ -10,9 +10,19 @@ export interface Recipe {
     createdAt: Date;
     updatedAt: Date;
     publicity?: PublicityStatusEnum;
+    publisher?: Pick<User, "id" | "username">;
     tags?: Tag[];
     steps?: Step[];
     recipeIngredients?: RecipeIngredientRequest[];
+}
+
+// Which list of recipes to fetch; the API layer maps each scope to its backend endpoint
+export type RecipeScope = "private" | "public" | "drafts";
+
+export interface RecipeFilters {
+    scope: RecipeScope;
+    page?: number;
+    size?: number;
 }
 
 export interface Tag {

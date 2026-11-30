@@ -42,12 +42,15 @@ export default function RecipePage() {
         );
     }
 
+    // Public recipes from other users can be viewed, but only the owner can edit or delete them
+    const isOwner = !!auth.user && data.publisher?.id === auth.user.id;
+
     return (
         <Card className = "w-3/4 justify-self-center">
             <CardHeader className = "flex justify-between">
-                <Button onClick = {() => navigate(`/recipes/${data.id}/edit`)}>Edit</Button>
+                {isOwner && <Button onClick = {() => navigate(`/recipes/${data.id}/edit`)}>Edit</Button>}
                 <CardTitle className = "text-5xl">{data.title}</CardTitle>
-                <Button variant = "destructive" disabled = {deleteRecipe.isPending} onClick = {handleDelete}>Delete</Button>
+                {isOwner && <Button variant = "destructive" disabled = {deleteRecipe.isPending} onClick = {handleDelete}>Delete</Button>}
             </CardHeader>
             <CardContent>
                 <div className = "flex gap-1">

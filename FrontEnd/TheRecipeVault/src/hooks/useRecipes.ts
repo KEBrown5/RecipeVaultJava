@@ -1,24 +1,27 @@
+import type { RecipeFilters } from '@/domain/domain'
 import { createRecipe, deleteRecipe, getRecipe, getRecipes, updateRecipe } from '@/lib/api'
 import {
   useQuery,
   useMutation,
   useQueryClient,
-  QueryClient,
-  QueryClientProvider,
+  keepPreviousData,
 } from '@tanstack/react-query'
 
 // In tanstack, queries are used for fetching data - Use for GET requests
 // Meanwhile, mutations are used for writing data - Use for creating, updating, deleting requests
-
 export const recipeKeys = {
     all: ["recipes"] as const,
-    list: () => [...recipeKeys.all, "list"] as const,
+    lists: () => [...recipeKeys.all, "list"] as const,
+    list: (filters: RecipeFilters) => [...recipeKeys.lists(), filters] as const,
     detail: (id: string) => [...recipeKeys.all, "detail", id] as const,
 };
 
-// TanStack supports paginated queries, so this should be updated at some point to fit that
-export function useRecipes() {
-    return useQuery({queryKey: recipeKeys.list(), queryFn: getRecipes});
+export function useRecipes(filters: RecipeFilters) {
+    return useQuery({
+        queryKey: recipeKeys.list(filters), 
+        queryFn: () => getRecipes(filters),
+        placeholderData: keepPreviousData // Keeps old page on screen while next one is fetched
+    });
 }
 
 // Only fetches when an id is given, so the create page can call it with no id
@@ -46,7 +49,7 @@ export function useDeleteRecipe() {
             // Drop the deleted recipe's cached detail query instead of refetching it (it would 404)
             queryClient.removeQueries({ queryKey: recipeKeys.detail(id) });
             // Refetch the list so the recipe disappears from it
-            queryClient.invalidateQueries({ queryKey: recipeKeys.list() });
+            queryClient.invalidateQueries({ queryKey: recipeKeys.lists() });
         },
     });
 }

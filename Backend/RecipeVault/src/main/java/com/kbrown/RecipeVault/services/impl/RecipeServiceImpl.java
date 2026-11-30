@@ -18,6 +18,7 @@ import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.RecipeIngredientD
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.RecipeIngredient;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
+import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.Ingredient;
 import com.kbrown.RecipeVault.domain.entities.Step;
 import com.kbrown.RecipeVault.domain.entities.Tag;
@@ -170,67 +171,52 @@ public class RecipeServiceImpl implements RecipeService {
         return recipeRepository.findByPublisherIdAndId(userId, recipeId);
     }
 
+    // Get a recipe the current user is allowed to view: any of their own recipes,
+    // or another user's recipe that is both published and public.
+    // Edits and deletes still go through getRecipeForUser, so only the owner can change it.
+    // userId is null for logged-out visitors, so they skip straight to the public lookup
+    @Override
+    public Optional<Recipe> getViewableRecipe(UUID userId, UUID recipeId) {
+        Optional<Recipe> ownRecipe = userId == null ? Optional.empty() : getRecipeForUser(userId, recipeId);
+
+        return ownRecipe
+            .or(() -> recipeRepository.findByIdAndStatusAndPublicity(recipeId, DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC));
+    }
+
+    // Mirrors getViewableRecipe: owners can see any of their images, everyone else
+    // only images of published public recipes. Images with no recipe are never viewable
+    @Override
+    public boolean canViewImage(UUID userId, String imageUrl) {
+        if (userId != null && recipeRepository.existsByImageUrlAndPublisherId(imageUrl, userId)) {
+            return true;
+        }
+
+        return recipeRepository.existsByImageUrlAndStatusAndPublicity(imageUrl, DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC);
+    }
+
     // List all published recipes for the current user
     @Override 
     public Page<Recipe> listPublishedRecipesForUser(Pageable pageable, UUID userId) {
         return recipeRepository.findByStatusAndPublisherId(DraftStatusEnum.PUBLISHED, userId, pageable);
     }
 
-    // List all draft recipes for the current user
-    @Override 
-    public Page<Recipe> listDraftsForUser(Pageable pageable, UUID userId) {
+    @Override
+    public Optional<Recipe> getPublicRecipe(UUID recipeId) {
+        return recipeRepository.findByIdAndStatusAndPublicity(recipeId, DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC);
+    }
+
+    @Override
+    public Page<Recipe> listAllDraftsForUser(Pageable pageable, UUID userId) {
         return recipeRepository.findByStatusAndPublisherId(DraftStatusEnum.DRAFT, userId, pageable);
     }
 
-    // List all published recipes that are public
     @Override
-    public Page<Recipe> listPublishedRecipes(Pageable pageable) {
-        return recipeRepository.findByStatus(DraftStatusEnum.PUBLISHED, pageable);
-    }
-
-    @Override
-    @Transactional 
-    public Recipe addStep(UUID userId, UUID recipeId, AddStepRequest request) {
-        Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId)
-            .orElseThrow(() -> new RecipeNotFoundException(String.format("Recipe with ID '%s' not found", recipeId)));
-
-        Step step = new Step();
-        step.setDescription(request.getDescription());
-        step.setStepNumber(recipe.getSteps().size() + 1);
-        step.setRecipe(recipe);
-
-        recipe.getSteps().add(step);
-
-        return recipeRepository.save(recipe);
-    }
-
-    @Override 
-    @Transactional 
-    public Recipe removeStep(UUID userId, UUID recipeId, UUID stepId) {
-        Recipe recipe = recipeRepository.findByPublisherIdAndId(userId, recipeId)
-            .orElseThrow(() -> new RecipeNotFoundException(String.format("Recipe with ID '%s' not found", recipeId)));
-
-        Step step = recipe.getSteps().stream()
-            .filter(s -> s.getId().equals(stepId)).findFirst()
-            .orElseThrow(() -> new StepNotFoundException(String.format("Step with ID '%s' not found", stepId)));
-
-        recipe.getSteps().remove(step);  
-        step.setRecipe(null);  
-
-        for (int x = 0; x < recipe.getSteps().size(); x++) {
-            recipe.getSteps().get(x).setStepNumber(x + 1);
+    public Page<Recipe> listAllPublicRecipes(UUID userId, Pageable pageable) {
+        if (userId == null) {
+            return recipeRepository.findByStatusAndPublicity(DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC, pageable);
         }
 
-        return recipeRepository.save(recipe);
-    }
-
-    // @Override
-    // public Page<Recipe> listRecipesForUser(UUID userId, Pageable pageable) {
-    //     return recipeRepository.findByPublisherId(userId, pageable);
-    // }
-
-    // @Override
-    // public Page<Recipe> searchPublishedRecipes(String query, Pageable pageable) {
-    //     return recipeRepository.searchRecipes(query, pageable);
-    // } 
+        return recipeRepository.findByStatusAndPublicityAndPublisherIdNot(
+            DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC, userId, pageable);
+    } 
 }

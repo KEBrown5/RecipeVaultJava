@@ -133,25 +133,27 @@ public class RecipeController {
         return ResponseEntity.ok(recipes.map(recipeMapper::toRecipeDto));
     }
 
-    // Retrieve a speciifc recipe for the current logged in user
+    // Retrieve a specific recipe: one of the current user's own, or any published public recipe.
+    // userId is absent for logged-out visitors, who can only see published public recipes
     @GetMapping(path = "/{id}")
-    public ResponseEntity<RecipeDto> getRecipe(@PathVariable UUID id, @RequestAttribute UUID userId) {
-        return recipeService.getRecipeForUser(userId, id).map(recipeMapper::toRecipeDto)
+    public ResponseEntity<RecipeDto> getRecipe(@PathVariable UUID id, @RequestAttribute(required = false) UUID userId) {
+        return recipeService.getViewableRecipe(userId, id).map(recipeMapper::toRecipeDto)
             .map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     // Return all recipes with a draft status for a given user
     @GetMapping(path = "/drafts")
     public ResponseEntity<Page<RecipeDto>> getDrafts(@RequestAttribute UUID userId, Pageable pageable) {
-        Page<Recipe> recipes = recipeService.listDraftsForUser(pageable, userId);
+        Page<Recipe> recipes = recipeService.listAllDraftsForUser(pageable, userId);
 
         return ResponseEntity.ok(recipes.map(recipeMapper::toRecipeDto));
     }
 
-    // Retrieve all publicly listed recipes 
+    // Retrieve published public recipes from other users.
+    // userId is absent for logged-out visitors, who see every published public recipe
     @GetMapping(path = "/public")
-    public ResponseEntity<Page<RecipeDto>> getPublicRecipes(Pageable pageable) {
-        Page<Recipe> recipes = recipeService.listPublishedRecipes(pageable);
+    public ResponseEntity<Page<RecipeDto>> getPublicRecipes(@RequestAttribute(required = false) UUID userId, Pageable pageable) {
+        Page<Recipe> recipes = recipeService.listAllPublicRecipes(userId, pageable);
 
         return ResponseEntity.ok(recipes.map(recipeMapper::toRecipeDto));
     }

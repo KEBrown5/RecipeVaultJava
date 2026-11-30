@@ -3,7 +3,10 @@
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 
 interface ApiFetchOptions extends RequestInit {
-    auth?: boolean; // defaults to true
+    // true (default): token required, throws if missing
+    // "optional": sends the token if there is one, otherwise calls the endpoint logged out
+    // false: never sends a token
+    auth?: boolean | "optional";
     responseType?: "json" | "blob"; // Defaults to json
 }
 
@@ -24,11 +27,11 @@ export const apiFetch = async <T = unknown> (
     if (auth) {
         const token = localStorage.getItem("token");
 
-        if (!token) {
+        if (token) {
+            headers.set("Authorization", `Bearer ${token}`);
+        } else if (auth !== "optional") {
             throw new Error("User not authenticated");
         }
-
-        headers.set("Authorization", `Bearer ${token}`);
     }
 
     const response = await fetch(url, {...options, headers});

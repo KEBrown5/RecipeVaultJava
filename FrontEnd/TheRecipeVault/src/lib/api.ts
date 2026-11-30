@@ -1,4 +1,4 @@
-import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, SpringBootPagination, Tag, UpdatePasswordRequest, UpdateRecipeRequest, UpdateRecipeResponse, UpdateUserRequest, UserLoginRequest } from "@/domain/domain";
+import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, RecipeFilters, RecipeScope, SpringBootPagination, Tag, UpdatePasswordRequest, UpdateRecipeRequest, UpdateRecipeResponse, UpdateUserRequest, UserLoginRequest } from "@/domain/domain";
 import { apiFetch } from "./apiFetch";
 
 const baseRecipeUrl = "http://localhost:8080/api/v1/recipes";
@@ -69,15 +69,29 @@ export const deleteAccount = async (): Promise<void> => {
     });
 }
 
-// The baseRecipeUrl should be the endpoint that returns all recipes for the current user
-export const getRecipes = async (): Promise<SpringBootPagination<Recipe>> => {
-    const response = await apiFetch(baseRecipeUrl)
+// Mapping between designated scope and the backend endpoints
+const scopePath: Record<RecipeScope, string> = {
+    private: "",
+    drafts: "/drafts",
+    public: "/public",
+};
+
+export const getRecipes = async ({scope, page = 0, size = 10}: RecipeFilters): Promise<SpringBootPagination<Recipe>> => {
+    const params = new URLSearchParams({page: String(page), size: String(size)});
+
+    // The public list is open to logged-out visitors, but sends the token when there is one
+    // so the backend can leave out the user's own recipes; the user's own lists need a token
+    const response = await apiFetch(`${baseRecipeUrl}${scopePath[scope]}?${params}`, {
+        auth: scope === "public" ? "optional" : true,
+    });
 
     return response;
 }
 
+// Optional auth: logged-in users can see their own private recipes,
+// while logged-out visitors can still open published public ones
 export const getRecipe = async (id: string): Promise<Recipe> => {
-    const response = await apiFetch(baseRecipeUrl + `/${id}`)
+    const response = await apiFetch(baseRecipeUrl + `/${id}`, { auth: "optional" })
 
     return response;
 }
@@ -146,10 +160,13 @@ export const getTags = async (): Promise<SpringBootPagination<Tag>> => {
     return response;
 }
 
+// Optional auth: the owner's token unlocks their private/draft recipe images,
+// while logged-out visitors can still load images of published public recipes
 export const getImage = async (path: string): Promise<Blob> => {
     const response = await apiFetch(`http://localhost:8080${path}`, {
         method: "GET",
-        responseType: "blob"
+        responseType: "blob",
+        auth: "optional",
     });
 
     return response;

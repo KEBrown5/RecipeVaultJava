@@ -92,7 +92,14 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/v1/users/createUser").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/v1/ingredients").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/v1/images/**").permitAll() // <img> tags can't send a token
+            // Open so logged-out visitors can load public recipe images; ImageController checks
+            // the image's recipe and only serves it if the requester is allowed to view it
+            .requestMatchers(HttpMethod.GET, "/api/v1/images/**").permitAll()
+            // Logged-out visitors can browse public recipes. Rules match top-down, so drafts must
+            // stay above the {id} rule, which would otherwise match "/drafts" too
+            .requestMatchers(HttpMethod.GET, "/api/v1/recipes/drafts").authenticated()
+            .requestMatchers(HttpMethod.GET, "/api/v1/recipes/public").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/v1/recipes/{id}").permitAll()
             // Spring forwards failed requests (e.g. validation errors) here; without this they turn into a 403
             .requestMatchers("/error").permitAll()
             .anyRequest().authenticated()
