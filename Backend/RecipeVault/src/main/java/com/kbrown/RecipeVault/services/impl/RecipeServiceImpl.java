@@ -63,8 +63,13 @@ public class RecipeServiceImpl implements RecipeService {
         this.tagService = tagService;
     }
 
-    @Override 
-    @Transactional 
+    // A draft can never be public, so saving one always makes it private
+    private static PublicityStatusEnum resolvePublicity(DraftStatusEnum status, PublicityStatusEnum requested) {
+        return status == DraftStatusEnum.DRAFT ? PublicityStatusEnum.PRIVATE : requested;
+    }
+
+    @Override
+    @Transactional
     public Recipe createRecipe(UUID userId, CreateRecipeRequest recipe) {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(String.format("User with ID '%s' not found",userId)));
 
@@ -77,7 +82,7 @@ public class RecipeServiceImpl implements RecipeService {
         createdRecipe.setCookTime(recipe.getCookTime());
         createdRecipe.setImageUrl(recipe.getImageUrl());
         createdRecipe.setStatus(recipe.getStatus());
-        createdRecipe.setPublicity(recipe.getPublicity());
+        createdRecipe.setPublicity(resolvePublicity(recipe.getStatus(), recipe.getPublicity()));
         createdRecipe.setTags(tagService.getTagsForUserByIds(userId, recipe.getTagIds()));
 
         int stepCount = 1;
@@ -122,7 +127,7 @@ public class RecipeServiceImpl implements RecipeService {
             existingRecipe.setImageUrl(recipe.getImageUrl());
         }
         existingRecipe.setStatus(recipe.getStatus());
-        existingRecipe.setPublicity(recipe.getPublicity());
+        existingRecipe.setPublicity(resolvePublicity(recipe.getStatus(), recipe.getPublicity()));
         existingRecipe.setTags(tagService.getTagsForUserByIds(userId, recipe.getTagIds()));
 
         existingRecipe.getSteps().clear();

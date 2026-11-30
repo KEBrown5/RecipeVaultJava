@@ -91,8 +91,8 @@ public class Recipe {
     @Enumerated(EnumType.STRING)
     private DraftStatusEnum status;
 
-    // TODO - Implement status checking (A post cannot be in draft state
-    // but public at the same time)
+    // A recipe cannot be in draft state and public at the same time.
+    // RecipeServiceImpl enforces this by saving every draft as private
 
     @Column(name = "viewable", nullable = false)
     @Enumerated(EnumType.STRING)

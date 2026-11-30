@@ -50,6 +50,7 @@ export function BasicInfoFields() {
                         </RadioGroup>
                     )}
                 />
+                <p className="text-sm text-muted-foreground">Drafts are always saved as private.</p>
             </FormField>
         </>
     );

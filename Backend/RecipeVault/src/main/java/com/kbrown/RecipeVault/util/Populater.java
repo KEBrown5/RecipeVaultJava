@@ -105,8 +105,8 @@ public class Populater implements CommandLineRunner {
                 addStep(recipe, "Simmer", "Add the beans and chili powder, then simmer for 90 minutes.");
             });
 
-        seedRecipe(user, existing, "Banana Bread (WIP)", "Draft marked public. Should NOT appear on the public page yet.",
-            10, 15, 60, null, DraftStatusEnum.DRAFT, PublicityStatusEnum.PUBLIC, recipe -> {
+        seedRecipe(user, existing, "Banana Bread (WIP)", "Private draft. Should NOT appear on the public page yet.",
+            10, 15, 60, null, DraftStatusEnum.DRAFT, PublicityStatusEnum.PRIVATE, recipe -> {
                 addIngredient(recipe, "Flour", 2, "cups");
                 addIngredient(recipe, "Banana", 3, "whole");
 
@@ -153,8 +153,8 @@ public class Populater implements CommandLineRunner {
                 addStep(recipe, "Simmer", "Simmer the chicken in curry paste and coconut milk for 30 minutes.");
             });
 
-        seedRecipe(user, existing, "OtherTester's Draft Tacos", "Another user's public draft. Tester should NEVER see this.",
-            4, 10, 10, null, DraftStatusEnum.DRAFT, PublicityStatusEnum.PUBLIC, recipe -> {
+        seedRecipe(user, existing, "OtherTester's Draft Tacos", "Another user's private draft. Tester should NEVER see this.",
+            4, 10, 10, null, DraftStatusEnum.DRAFT, PublicityStatusEnum.PRIVATE, recipe -> {
                 addIngredient(recipe, "Tortillas", 8, "whole");
             });
     }

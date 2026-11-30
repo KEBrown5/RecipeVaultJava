@@ -47,10 +47,15 @@ export default function RecipePage() {
 
     return (
         <Card className = "w-3/4 justify-self-center">
-            <CardHeader className = "flex justify-between">
-                {isOwner && <Button onClick = {() => navigate(`/recipes/${data.id}/edit`)}>Edit</Button>}
-                <CardTitle className = "text-5xl">{data.title}</CardTitle>
-                {isOwner && <Button variant = "destructive" disabled = {deleteRecipe.isPending} onClick = {handleDelete}>Delete</Button>}
+            <CardHeader className = "flex w-full">
+                <div className = "flex items-end gap-2">
+                    <CardTitle className = "text-5xl">{data.title}</CardTitle>
+                    <p className = "mb-1">By {data.publisher?.username}</p>
+                </div>
+                <div className = "flex flex-1 justify-end gap-2">
+                    {isOwner && <Button onClick = {() => navigate(`/recipes/${data.id}/edit`)}>Edit</Button>}
+                    {isOwner && <Button variant = "destructive" disabled = {deleteRecipe.isPending} onClick = {handleDelete}>Delete</Button>}
+                </div>
             </CardHeader>
             <CardContent>
                 <div className = "flex gap-1">
