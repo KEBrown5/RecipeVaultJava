@@ -4,7 +4,6 @@ import { BrowserRouter, createBrowserRouter } from "react-router";
 import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './hooks/AuthContext.tsx';
-import HomePage from './pages/HomePage.tsx';
 import LoginPage from './pages/LoginPage.tsx';
 import RegisterPage from './pages/RegisterPage.tsx';
 import ProtectedRoute from './components/ProtectedRoute.tsx';
