@@ -51,6 +51,9 @@ export default function NavMenu({isAuthenticated}: NavBarProps) {
                     <NavigationMenuItem>
                         <NavigationMenuLink render={<Link to="/public"/>}>Public</NavigationMenuLink>
                     </NavigationMenuItem>
+                    <NavigationMenuItem>
+                        <NavigationMenuLink render={<Link to="/recipes/drafts"/>}>Drafts</NavigationMenuLink>
+                    </NavigationMenuItem>
                 </div>
 
                 <div>

@@ -48,7 +48,7 @@ export default function RecipeList(props: RecipeListProps) {
     return (
         <div className = "flex flex-col" id = "recipeContainer">
             {props.recipes?.map((recipe) => (       
-                <Card onClick = {() => navToRecipe(recipe.id)} className = "flex flex-row w-full h-full gap-0" key = {recipe.id}>
+                <Card onClick = {() => navToRecipe(recipe.id)} className = "flex flex-row w-full h-full gap-0 p-2" key = {recipe.id}>
                     <div className = "h-75 w-75">
                         <RecipeImage path = {recipe.imageUrl}></RecipeImage>
                     </div>

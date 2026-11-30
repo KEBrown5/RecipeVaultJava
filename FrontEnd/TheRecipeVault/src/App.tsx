@@ -10,6 +10,7 @@ import PublicRecipesPage from "./pages/PublicRecipePage";
 import RegisterPage from "./pages/RegisterPage";
 import RecipePage from "./pages/RecipePage";
 import ProfilePage from "./pages/ProfilePage";
+import DraftPage from "./pages/DraftPage";
 
 export default function App() {
   const {isAuthenticated} = useAuth();
@@ -34,16 +35,13 @@ export default function App() {
               The different keys make React start a fresh form when switching between them */}
           <Route path = "/profile" element = {<ProfilePage />} />
           <Route path = "/createRecipe" element = {<RecipeEditorPage key = "create" />} />
+          <Route path = "/recipes/drafts" element = {<ProtectedRoute><DraftPage /></ProtectedRoute>} />
           <Route path = "/recipes/:id/edit" element = {<RecipeEditorPage key = "edit" />} />
           <Route path = "/recipes/:id" element = {<RecipePage />} />
           <Route path = "*" element = {<NotFoundPage />} />
         </Routes>
       </main>
-    </>
-
-    // <div className = "bg-rose-100">
-    //     <NavMenu isAuthenticated = {isAuthenticated}></NavMenu>
-    // </div>   
+    </> 
   )
 }
 
