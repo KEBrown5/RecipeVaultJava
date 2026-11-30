@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.hibernate.validator.constraints.Length;
 
 import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
-import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.CreateRecipeIngredientRequestDto;
+import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.RecipeIngredientDto;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
 
 import jakarta.validation.Valid;
@@ -28,8 +28,8 @@ public class UpdateRecipeRequestDto {
             @NotNull(message = "Recipe draft status cannot be null") DraftStatusEnum status,
             @NotNull(message = "Recipe publicity status cannot be null") PublicityStatusEnum publicity,
             Set<@NotNull(message = "Tag ids cannot be null") UUID> tagIds,
-            @NotNull(message = "Steps cannot be null") @Valid List<CreateStepRequestDto> steps,
-            @NotNull(message = "Recipe ingredients cannot be null") @Valid List<CreateRecipeIngredientRequestDto> recipeIngredients) {
+            @NotNull(message = "Steps cannot be null") @Valid List<StepDto> steps,
+            @NotNull(message = "Recipe ingredients cannot be null") @Valid List<RecipeIngredientDto> recipeIngredients) {
         this.title = title;
         this.description = description;
         this.servings = servings;
@@ -70,11 +70,11 @@ public class UpdateRecipeRequestDto {
     // Required (an empty list is fine) so the service can loop over them without null checks
     @NotNull(message = "Steps cannot be null")
     @Valid
-    private List<CreateStepRequestDto> steps;
+    private List<StepDto> steps;
 
     @NotNull(message = "Recipe ingredients cannot be null")
     @Valid
-    private List<CreateRecipeIngredientRequestDto> recipeIngredients;
+    private List<RecipeIngredientDto> recipeIngredients;
 
     public String getTitle() {
         return title;
@@ -140,19 +140,19 @@ public class UpdateRecipeRequestDto {
         this.tagIds = tagIds;
     }
 
-    public List<CreateStepRequestDto> getSteps() {
+    public List<StepDto> getSteps() {
         return steps;
     }
 
-    public void setSteps(List<CreateStepRequestDto> steps) {
+    public void setSteps(List<StepDto> steps) {
         this.steps = steps;
     }
 
-    public List<CreateRecipeIngredientRequestDto> getRecipeIngredients() {
+    public List<RecipeIngredientDto> getRecipeIngredients() {
         return recipeIngredients;
     }
 
-    public void setRecipeIngredients(List<CreateRecipeIngredientRequestDto> recipeIngredients) {
+    public void setRecipeIngredients(List<RecipeIngredientDto> recipeIngredients) {
         this.recipeIngredients = recipeIngredients;
     }
 

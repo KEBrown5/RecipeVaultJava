@@ -1,0 +1,103 @@
+import RecipeImage from "@/components/RecipeImage";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAuth } from "@/hooks/AuthContext";
+import { useDeleteRecipe, useRecipe, useUpdateRecipe } from "@/hooks/useRecipes";
+import { useNavigate, useParams } from "react-router"
+
+// Page for viewing individual recipes
+export default function RecipePage() {
+    const {id} = useParams<{id: string}>();
+    const navigate = useNavigate();
+    const auth = useAuth();
+    const {data, isPending, isError, error} = useRecipe(id);
+    const deleteRecipe = useDeleteRecipe();
+
+    const handleDelete = () => {
+        if (!data) return;
+
+        if (!confirm(`Delete "${data.title}"? This can't be undone.`)) return;
+
+        deleteRecipe.mutate(data.id, {
+            onSuccess: () => navigate("/"),
+            onError: (err) => alert(`Couldn't delete recipe: ${err.message}`),
+        });
+    };
+
+    // TODO - Add auth checking
+    // if (data?.publicity === "PRIVATE") {
+
+    // }
+
+    if (isError) {
+        return(
+            <p>Error loading recipe: {error.message}</p>
+        );
+    }
+
+    if (isPending) {
+        return (
+            <p>Loading...</p>
+        );
+    }
+
+    if (!data) {
+        return (
+            <p>Data could not be found</p>
+        );
+    }
+
+    return (
+        <Card className = "w-3/4 justify-self-center">
+            <CardHeader className = "flex justify-between">
+                <Button onClick = {() => navigate(`/recipes/${data.id}/edit`)}>Edit</Button>
+                <CardTitle className = "text-5xl">{data.title}</CardTitle>
+                <Button variant = "destructive" disabled = {deleteRecipe.isPending} onClick = {handleDelete}>Delete</Button>
+            </CardHeader>
+            <CardContent>
+                <div className = "flex gap-1">
+                    <div className = "w-1/4 aspect-square shrink-0 overflow-hidden">
+                        <RecipeImage path = {data.imageUrl}></RecipeImage>
+                    </div>
+                    <div className = "w-3/4 flex flex-col">
+                        <div>
+                            <p className = "text-xl">{data.description}</p>
+                        </div>
+                        <div className = "mt-auto">
+                            <p className = "text-2xl">Servings: {data.servings}</p>
+                            <p className = "text-2xl">Prep Time: {data.prepTime}</p>
+                            <p className = "text-2xl">Cook Time: {data.cookTime}</p>  
+                        </div>                
+                    </div>
+                </div>
+
+                <hr className = "w-full my-1"></hr>
+
+                <div>
+                    <h2 className = "text-2xl">Ingredients</h2>
+                    <ul className = "list-disc pl-6">
+                        {data.recipeIngredients?.map((ingredient, i) => (
+                            <li key = {i} className = "text-2xl">
+                                {ingredient.quantity} {ingredient.unit} {ingredient.name} 
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                <hr className = "w-full my-1"></hr>
+
+                <div>
+                    <h2 className = "text-2xl">Instructions</h2>
+                    <ol className = "list-decimal pl-5">
+                        {data.steps?.map((step, i) => (
+                            <li key = {i} className = "text-xl">
+                                {step.name} {step.description}
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
+

@@ -1,4 +1,4 @@
-import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, SpringBootPagination, Tag, UpdateRecipeRequest, UpdateRecipeResponse, UserLoginRequest } from "@/domain/domain";
+import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, SpringBootPagination, Tag, UpdateRecipeRequest, UpdateRecipeResponse, UserLoginRequest } from "@/domain/domain";
 import { apiFetch } from "./apiFetch";
 
 const baseRecipeUrl = "http://localhost:8080/api/v1/recipes";
@@ -6,6 +6,7 @@ const baseUserUrl = "http://localhost:8080/api/v1/users";
 const baseAuthUrl = "http://localhost:8080/api/v1/auth";
 const baseIngredientUrl = "http://localhost:8080/api/v1/ingredients";
 const baseTagUrl = "http://localhost:8080/api/v1/tags"
+const baseImageUrl = "http://localhost:8080/api/v1/images"
 
 // Public endpoint
 // Sends user credentials to authenticate and login
@@ -35,29 +36,17 @@ export const createUser = async (request: CreateUserRequest) => {
 export const getCurrentUser = async () => {
     const response = await apiFetch(baseAuthUrl + "/getCurrentUser");
 
-    // if (!response.ok) {
-    //     throw new Error("User not found");
-    // }
-
-    // const responseBody = await response.json();
-
     return response;
 }
 
 // The baseRecipeUrl should be the endpoint that returns all recipes for the current user
-export const getRecipes = async () => {
+export const getRecipes = async (): Promise<SpringBootPagination<Recipe>> => {
     const response = await apiFetch(baseRecipeUrl)
-
-    // if (!response.ok) {
-    //     throw new Error("Error fetching recipes");
-    // }
-
-    // const responseBody = await response.json();
 
     return response;
 }
 
-export const getRecipe = async (id: string): Promise<GetRecipeDetailsResponse> => {
+export const getRecipe = async (id: string): Promise<Recipe> => {
     const response = await apiFetch(baseRecipeUrl + `/${id}`)
 
     return response;
@@ -96,8 +85,10 @@ export const updateRecipe = async ({ id, recipe, image }: { id: string; recipe: 
     return response;
 }
 
-export const deleteRecipe = async () => {
-
+export const deleteRecipe = async (id: string): Promise<void> => {
+    await apiFetch(baseRecipeUrl + `/delete/${id}`, {
+        method: "DELETE",
+    });
 }
 
 export const getIngredients = async (query: string) => {
@@ -121,6 +112,15 @@ export const createTag = async (request: CreateTagRequest): Promise<Tag> => {
 // Asks for a large page so the tag picker sees all of the user's tags, not just Spring's default 20
 export const getTags = async (): Promise<SpringBootPagination<Tag>> => {
     const response = await apiFetch(baseTagUrl + "?size=1000");
+
+    return response;
+}
+
+export const getImage = async (path: string): Promise<Blob> => {
+    const response = await apiFetch(`http://localhost:8080${path}`, {
+        method: "GET",
+        responseType: "blob"
+    });
 
     return response;
 }

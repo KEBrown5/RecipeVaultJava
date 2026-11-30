@@ -130,7 +130,6 @@
 //     private Ingredient newIngredient(String name) {
 //         Ingredient ingredient = new Ingredient();
 //         ingredient.setName(name);
-//         ingredient.setNotes("Test Notes");
 //         return ingredient;
 //     }
 // }

@@ -14,7 +14,7 @@ import com.kbrown.RecipeVault.domain.CreateRecipeRequest;
 import com.kbrown.RecipeVault.domain.CreateStepRequest;
 import com.kbrown.RecipeVault.domain.RemoveStepRequest;
 import com.kbrown.RecipeVault.domain.UpdateRecipeRequest;
-import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.CreateRecipeIngredientRequestDto;
+import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.RecipeIngredientDto;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.RecipeIngredient;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;

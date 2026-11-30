@@ -6,15 +6,15 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.validation.constraints.AssertTrue;
 
-public class CreateRecipeIngredientRequestDto {
+public class RecipeIngredientDto {
     private String name;
     private double quantity;
     private String unit;
 
-    public CreateRecipeIngredientRequestDto() {
+    public RecipeIngredientDto() {
     }
 
-    public CreateRecipeIngredientRequestDto(String name, double quantity, String unit) {
+    public RecipeIngredientDto(String name, double quantity, String unit) {
         this.name = name;
         this.quantity = quantity;
         this.unit = unit;

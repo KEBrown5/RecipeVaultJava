@@ -12,7 +12,7 @@ import type { RecipeFormValues } from "./recipeFormValues";
 
 interface RecipeFormProps {
     defaultValues: RecipeFormValues;
-    existingImageUrl?: string;
+    existingImagePath?: string;   // backend path of the current image, e.g. /api/v1/images/abc.png
     publishLabel?: string;
     // Should throw on failure; the error is shown on the form
     onSubmit: (values: RecipeFormValues, status: RecipeStatus) => Promise<void>;
@@ -20,7 +20,7 @@ interface RecipeFormProps {
 
 // The recipe form used for both creating and editing. It only knows about form state;
 // the page decides what happens with the values
-export default function RecipeForm({ defaultValues, existingImageUrl, publishLabel = "Publish", onSubmit }: RecipeFormProps) {
+export default function RecipeForm({ defaultValues, existingImagePath, publishLabel = "Publish", onSubmit }: RecipeFormProps) {
     const form = useForm<RecipeFormValues>({ defaultValues });
     const { handleSubmit, setError, formState: { errors, isSubmitting } } = form;
 
@@ -46,9 +46,9 @@ export default function RecipeForm({ defaultValues, existingImageUrl, publishLab
                             <div className="flex flex-col gap-4">
                                 <BasicInfoFields />
                                 <TagSelect />
-                                <ImageField hasExistingImage={!!existingImageUrl} />
+                                <ImageField hasExistingImage={!!existingImagePath} />
                             </div>
-                            <ImagePreview existingImageUrl={existingImageUrl} />
+                            <ImagePreview existingImagePath={existingImagePath} />
                         </div>
 
                         <hr />

@@ -1,4 +1,4 @@
-import { PublicityStatusEnum, type CreateRecipeRequest, type GetRecipeDetailsResponse, type RecipeStatus } from "@/domain/domain";
+import { PublicityStatusEnum, type CreateRecipeRequest, type Recipe, type RecipeStatus } from "@/domain/domain";
 
 // What the form holds: the request fields, minus what the form doesn't edit directly
 // (status comes from the clicked submit button, imageUrl is set by the backend),
@@ -22,7 +22,7 @@ export const emptyRecipe: RecipeFormValues = {
 
 // Converts a fetched recipe into the form's shape. Anything the backend doesn't
 // send yet falls back to the blank values
-export const toFormValues = (recipe: GetRecipeDetailsResponse): RecipeFormValues => ({
+export const toFormValues = (recipe: Recipe): RecipeFormValues => ({
     title: recipe.title,
     description: recipe.description ?? "",
     servings: recipe.servings,
