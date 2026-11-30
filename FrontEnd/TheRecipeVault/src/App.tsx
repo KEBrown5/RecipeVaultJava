@@ -9,6 +9,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import PublicRecipesPage from "./pages/PublicRecipesPage";
 import RegisterPage from "./pages/RegisterPage";
 import RecipePage from "./pages/RecipePage";
+import ProfilePage from "./pages/ProfilePage";
 
 export default function App() {
   const {isAuthenticated} = useAuth();
@@ -31,6 +32,7 @@ export default function App() {
           /> */}
           {/* Same page for both: no id = blank form, id = form filled with that recipe.
               The different keys make React start a fresh form when switching between them */}
+          <Route path = "/profile" element = {<ProfilePage />} />
           <Route path = "/createRecipe" element = {<RecipeEditorPage key = "create" />} />
           <Route path = "/recipes/:id/edit" element = {<RecipeEditorPage key = "edit" />} />
           <Route path = "/recipes/:id" element = {<RecipePage />} />
