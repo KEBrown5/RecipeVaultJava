@@ -17,6 +17,7 @@ interface AuthContextType {
     loading: boolean;
     login: (request: UserLoginRequest) => Promise<void>;
     logoutUser: () => void;
+    refreshUser: () => Promise<void>; // reloads the user after their account details change
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -84,8 +85,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
             loading,
             login: loginUser,
             logoutUser,
+            refreshUser: loadCurrentUser,
         }),
-        [isAuthenticated, user, loading, loginUser, logoutUser],
+        [isAuthenticated, user, loading, loginUser, logoutUser, loadCurrentUser],
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,5 +1,7 @@
 package com.kbrown.RecipeVault.services.impl;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,30 +12,40 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.kbrown.RecipeVault.domain.CreateUserRequest;
 import com.kbrown.RecipeVault.domain.UpdatePasswordRequest;
 import com.kbrown.RecipeVault.domain.UpdateUserRequest;
 import com.kbrown.RecipeVault.domain.UserLoginRequest;
+import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.User;
 import com.kbrown.RecipeVault.exceptions.AuthException;
 import com.kbrown.RecipeVault.exceptions.UpdatePasswordException;
-import com.kbrown.RecipeVault.exceptions.UpdateUserException;
 import com.kbrown.RecipeVault.exceptions.UserException;
 import com.kbrown.RecipeVault.exceptions.UserNotFoundException;
 import com.kbrown.RecipeVault.repositories.UserRepository;
+import com.kbrown.RecipeVault.services.ImageStorageService;
+import com.kbrown.RecipeVault.services.RecipeService;
 import com.kbrown.RecipeVault.services.UserService;
 import com.kbrown.RecipeVault.util.JwtUtil;
+
+import org.springframework.transaction.annotation.Transactional;
 
 @Service 
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
+    private final ImageStorageService imageStorageService;
+    private final RecipeService recipeService;
 
     @Autowired 
     private PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(UserRepository userRepository) {
+    public UserServiceImpl(UserRepository userRepository, RecipeService recipeService, ImageStorageService imageStorageService) {
         this.userRepository = userRepository;
+        this.recipeService = recipeService;
+        this.imageStorageService = imageStorageService;
     }
 
     @Override
@@ -58,10 +70,27 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional 
     public void deleteUserById(UUID id) {
+        // Fetch the user to delete
         User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(String.format("User not found with ID: %s", id)));
 
+        // Grab image paths before the recipes are gone
+        List<String> imageUrls = user.getCreatedRecipes().stream()
+            .map(Recipe::getImageUrl)
+            .filter(Objects::nonNull)
+            .toList();
+
+        // Delete user (Cascade removes associated relationships automatically)
         userRepository.delete(user);
+
+        // Only remove files once the database delete has committed
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                imageUrls.forEach(imageStorageService::deleteByUrl);
+            }
+        });
     }
 
     @Override
@@ -84,15 +113,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override 
-    public User updatePassword(UpdatePasswordRequest request, UUID id) {
-        if (request.getId() == null) {
-            throw new UpdatePasswordException("Request ID cannot be null");
-        }
-
-        if (!request.getId().equals(id)) {
-            throw new UpdatePasswordException("Request ID and user ID must match");
-        }
-
+    public void updatePassword(UpdatePasswordRequest request, UUID id) {
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             throw new UpdatePasswordException("Passwords do not match");
         }
@@ -102,20 +123,12 @@ public class UserServiceImpl implements UserService {
         String password = passwordEncoder.encode(request.getPassword());
         user.setPassword(password);
         
-        return userRepository.save(user);
+        userRepository.save(user);
     }
 
-    // Takes in a request with updated user info and the id of the user to be updated
+    // Takes in a request with updated user info and the id of the user to be updated (from their login token)
     @Override
     public User updateUser(UpdateUserRequest request, UUID userId) {
-        if (request.getId() == null) {
-            throw new UpdateUserException("Request ID cannot be null");
-        }
-
-        if (!request.getId().equals(userId)) {
-            throw new UpdateUserException("Request ID and user ID must match");
-        }
-
         User user = userRepository.findById(userId).orElseThrow(() -> new Error("User not found with ID: " + userId.toString()));
 
         user.setUsername(request.getUsername());

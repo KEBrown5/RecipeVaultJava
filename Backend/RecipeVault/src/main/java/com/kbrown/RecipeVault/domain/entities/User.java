@@ -26,12 +26,13 @@ public class User {
     }
 
     public User(UUID id, String username, @Email(message = "Invalid email format") String email, String password,
-            List<Recipe> createdRecipes, LocalDateTime createdAt, LocalDateTime updatedAt) {
+            List<Recipe> createdRecipes, List<Tag> tags, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.username = username;
         this.email = email;
         this.password = password;
         this.createdRecipes = createdRecipes;
+        this.tags = tags;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -51,11 +52,11 @@ public class User {
     @Column(name = "password", nullable = false)
     private String password;
 
-    // TODO - Double check that this works
-    @OneToMany(mappedBy = "publisher", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "publisher", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Recipe> createdRecipes = new ArrayList<>();
 
-    // TODO - Add Tag mapping here?
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Tag> tags = new ArrayList<>();
 
     @CreatedDate 
     @Column(name = "createdAt", updatable = false, nullable = false)
@@ -121,6 +122,11 @@ public class User {
         this.updatedAt = updatedAt;
     }
 
+    public List<Tag> getTags() {
+        return tags;
+    }
 
-    
+    public void setTags(List<Tag> tags) {
+        this.tags = tags;
+    }
 }

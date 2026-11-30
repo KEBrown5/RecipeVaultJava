@@ -13,7 +13,6 @@ import com.kbrown.RecipeVault.domain.dtos.userDtos.CreateUserResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.GetUserByIdResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.ListAllUsersResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdatePasswordRequestDto;
-import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdatePasswordResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdateUserRequestDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdateUserResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.UserSummaryDto;
@@ -34,8 +33,6 @@ public interface UserMapper {
     UpdateUserResponseDto toUpdateUserResponseDto(User user);
 
     UpdatePasswordRequest fromUpdatePasswordRequestDto(UpdatePasswordRequestDto updatePasswordRequestDto);
-
-    UpdatePasswordResponseDto toUpdatePasswordResponseDto(User user);
 
     UserSummaryDto ToUserSummaryDto(User user);
 }

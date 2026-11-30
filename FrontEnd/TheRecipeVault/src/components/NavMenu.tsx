@@ -11,7 +11,6 @@ import { Link, useNavigate } from "react-router";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
 import { useAuth } from "@/hooks/AuthContext";
-import { useState } from "react";
 
 interface NavBarProps {
     isAuthenticated: boolean;
@@ -19,7 +18,10 @@ interface NavBarProps {
 
 export default function NavMenu({isAuthenticated}: NavBarProps) {
     const navigate = useNavigate();
-    const {logoutUser} = useAuth();
+    const {user, logoutUser} = useAuth();
+
+    // Same initial as the profile page: username, then email, then "U"
+    const initial = (user?.username || user?.email || "U").charAt(0).toUpperCase();
 
     const handleLogout = () => {
         try {
@@ -56,7 +58,7 @@ export default function NavMenu({isAuthenticated}: NavBarProps) {
                     <DropdownMenu>
                         <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="rounded-full"><Avatar>
                                 <AvatarImage src="" alt="User Image" />
-                                <AvatarFallback>U</AvatarFallback>
+                                <AvatarFallback>{initial}</AvatarFallback>
                             </Avatar></Button>} />
                         <DropdownMenuContent className="w-32">
                             <DropdownMenuGroup>
@@ -68,11 +70,6 @@ export default function NavMenu({isAuthenticated}: NavBarProps) {
                             </DropdownMenuGroup>
                         </DropdownMenuContent>
                     </DropdownMenu>
-                    // <Avatar>
-                    //     {/* <AvatarImage src = ""/> */}
-                    //     <AvatarImage />
-                    //     <AvatarFallback>U</AvatarFallback>
-                    // </Avatar>
                     ) : (
                         <NavigationMenuItem>
                             <NavigationMenuTrigger>Account</NavigationMenuTrigger>

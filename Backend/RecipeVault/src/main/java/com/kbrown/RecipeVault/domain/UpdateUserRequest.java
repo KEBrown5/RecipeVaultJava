@@ -1,30 +1,18 @@
 package com.kbrown.RecipeVault.domain;
 
-import java.util.UUID;
-
 public class UpdateUserRequest {
 
     public UpdateUserRequest() {
     }
 
-    public UpdateUserRequest(UUID id, String username, String email) {
-        this.id = id;
+    public UpdateUserRequest(String username, String email) {
         this.username = username;
         this.email = email;
     }
 
-    private UUID id;
     private String username;
     private String email;
     
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
     public String getUsername() {
         return username;
     }

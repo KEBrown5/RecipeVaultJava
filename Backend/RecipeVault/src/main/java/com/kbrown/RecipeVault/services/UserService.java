@@ -22,7 +22,7 @@ public interface UserService {
 
     User updateUser(UpdateUserRequest request, UUID id);
 
-    User updatePassword(UpdatePasswordRequest request, UUID id);
+    void updatePassword(UpdatePasswordRequest request, UUID id);
 
     void deleteUserById(UUID id);
 
