@@ -8,8 +8,9 @@ export const tagKeys = {
     detail: (id: string) => [...tagKeys.all, "detail", id] as const,
 };
 
-export function useTags() {
-    return useQuery({queryKey: tagKeys.list(), queryFn: getTags});
+// enabled: false skips the fetch, e.g. on pages that can be viewed while logged out
+export function useTags(enabled = true) {
+    return useQuery({queryKey: tagKeys.list(), queryFn: getTags, enabled});
 }
 
 export function useCreateTag() {

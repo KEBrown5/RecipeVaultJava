@@ -1,4 +1,4 @@
-import type { Recipe } from "@/domain/domain";
+import type { Recipe, Tag } from "@/domain/domain";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
 import RecipeImage from "./RecipeImage";
@@ -14,12 +14,6 @@ interface RecipeListProps {
 }
 
 export default function RecipeList(props: RecipeListProps) {
-    const filters = [
-        {label: "Newest", value: "newest"},
-        {label: "Oldest", value: "oldest"}
-    ]
-
-
     const navigate = useNavigate();
 
     // Date object is returned in ISO 8601 format

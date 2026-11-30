@@ -1,7 +1,9 @@
 import RecipeList from "@/components/RecipeList";
 import RecipePagination from "@/components/RecipePagination";
-import type { RecipeScope } from "@/domain/domain";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { type RecipeScope, type TagOption } from "@/domain/domain";
 import { useRecipes } from "@/hooks/useRecipes";
+import { useTags } from "@/hooks/useTags";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
@@ -9,6 +11,9 @@ import { useSearchParams } from "react-router";
 // The list state lives in the URL query string (e.g. ?page=2), so refreshing, the back button
 // and shared links all keep the user's place, and each route starts fresh on its own.
 // Routes that need a logged-in user should be wrapped in <ProtectedRoute>.
+// Far beyond any real list, but well under the offset where the backend overflows
+const MAX_PAGE = 10_000;
+
 interface RecipeListPageProps {
     scope: RecipeScope;
     emptyText: string;
@@ -17,11 +22,23 @@ interface RecipeListPageProps {
 export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps) {
     const [searchParams, setSearchParams] = useSearchParams();
 
-    // Spring's Pageable is 0-indexed, so the first page is 0. Garbage or negative values fall back to 0
-    const parsedPage = Number(searchParams.get("page"));
-    const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 0;
+    // Tags belong to one user, so tag filtering is only offered on the user's own lists.
+    // The public page skips fetching tags, since logged-out visitors have none
+    const canFilterByTag = scope !== "public";
+    const {data: tagData} = useTags(canFilterByTag);
 
-    const {data, isPending, isError, error} = useRecipes({ scope, page });
+    // Get the tag options to display to the user
+    const tagOptions: TagOption[] = (tagData?.content ?? []).map((tag) => ({label: tag.name, value: tag.id}));
+
+    // Spring's Pageable is 0-indexed, so the first page is 0. Garbage, negative or absurdly large values
+    // fall back to 0 (huge pages overflow the backend's row offset and return a 500)
+    const parsedPage = Number(searchParams.get("page"));
+    const page = Number.isInteger(parsedPage) && parsedPage > 0 && parsedPage <= MAX_PAGE ? parsedPage : 0;
+
+    // The selected tag also lives in the URL (?tag=<id>); a stray tag on the public page is ignored
+    const tagId = canFilterByTag ? searchParams.get("tag") ?? undefined : undefined;
+
+    const {data, isPending, isError, error} = useRecipes({ scope, page, tagId });
 
     const setPage = (newPage: number, replace = false) => {
         setSearchParams(prev => {
@@ -34,6 +51,21 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
             }
             return next;
         }, { replace });
+    };
+
+    // null clears the filter
+    const setTag = (newTag: string | null) => {
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
+            if (newTag) {
+                next.set("tag", newTag);
+            } else {
+                next.delete("tag");
+            }
+            // A different filter means a different list, so start again on its first page
+            next.delete("page");
+            return next;
+        });
     };
 
     // If the current page no longer exists (e.g. its last recipe was deleted), step back to the last real page.
@@ -58,6 +90,29 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
 
     return (
         <div className = "flex flex-col p-5">
+            {canFilterByTag && (
+                <Select
+                    items = {[{label: "All tags", value: null}, ...tagOptions]}
+                    value = {tagId ?? null}
+                    onValueChange = {(value) => setTag(value as string | null)}
+                >
+                    <SelectTrigger className = "w-full max-w-48">
+                        <SelectValue placeholder = "Select a Tag"/>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectGroup>
+                            <SelectLabel>Tags</SelectLabel>
+                            {/* value null clears the filter */}
+                            <SelectItem value = {null}>All tags</SelectItem>
+                            {tagOptions.map((item) => (
+                                <SelectItem key = {item.value} value = {item.value}>
+                                    {item.label}
+                                </SelectItem>
+                            ))}
+                        </SelectGroup>
+                    </SelectContent>
+                </Select>
+            )}
             {recipes.length === 0 ? (<p>{emptyText}</p>)
             : (
                 <RecipeList recipes = {recipes} />

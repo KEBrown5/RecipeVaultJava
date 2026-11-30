@@ -23,11 +23,18 @@ export interface RecipeFilters {
     scope: RecipeScope;
     page?: number;
     size?: number;
+    tagId?: string; // only used by the user's own lists (private, drafts); tags are per user
 }
 
 export interface Tag {
     id: string;
     name: string;
+}
+
+// A tag shaped for select components; value is the tag's id
+export interface TagOption {
+    label: string;
+    value: string;
 }
 
 export enum RecipeStatus {

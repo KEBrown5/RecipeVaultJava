@@ -19,9 +19,11 @@ import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.RecipeIngredient;
 import com.kbrown.RecipeVault.domain.entities.Step;
+import com.kbrown.RecipeVault.domain.entities.Tag;
 import com.kbrown.RecipeVault.domain.entities.User;
 import com.kbrown.RecipeVault.repositories.IngredientRepository;
 import com.kbrown.RecipeVault.repositories.RecipeRepository;
+import com.kbrown.RecipeVault.repositories.TagRepository;
 import com.kbrown.RecipeVault.repositories.UserRepository;
 import com.kbrown.RecipeVault.services.impl.LocalImageStorageService;
 
@@ -39,15 +41,17 @@ public class Populater implements CommandLineRunner {
     private final IngredientRepository ingredientRepository;
     private final UserRepository userRepository;
     private final RecipeRepository recipeRepository;
+    private final TagRepository tagRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     public Populater(IngredientRepository ingredientRepository, UserRepository userRepository,
-            RecipeRepository recipeRepository) {
+            RecipeRepository recipeRepository, TagRepository tagRepository) {
         this.ingredientRepository = ingredientRepository;
         this.userRepository = userRepository;
         this.recipeRepository = recipeRepository;
+        this.tagRepository = tagRepository;
     }
 
     @Override
@@ -65,6 +69,10 @@ public class Populater implements CommandLineRunner {
         // Second user so the public page can be checked against recipes the logged in user doesn't own
         User otherUser = findOrCreateUser("OtherTester", OTHER_EMAIL);
 
+        if (tagRepository.count() == 0) {
+            seedTags(user);
+        }
+
         seedTesterRecipes(user);
         seedOtherUserRecipes(otherUser);
     }
@@ -77,6 +85,19 @@ public class Populater implements CommandLineRunner {
             newUser.setPassword(passwordEncoder.encode("Password"));
             return userRepository.save(newUser);
         });
+    }
+
+    // Add tags for the user
+    private void seedTags(User user) {
+        Tag tag = new Tag();
+        tag.setName("TestTagOne");
+        tag.setOwner(user);
+        tagRepository.save(tag);
+
+        Tag secondTag = new Tag();
+        secondTag.setName("TestTagTwo");
+        secondTag.setOwner(user);
+        tagRepository.save(secondTag);
     }
 
     // Covers every status/publicity combination for the main test user

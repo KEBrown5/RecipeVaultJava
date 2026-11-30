@@ -127,8 +127,9 @@ public class RecipeController {
 
     // Retrieve all published recipes for the current user
     @GetMapping 
-    public ResponseEntity<Page<RecipeDto>> getRecipes(@RequestAttribute UUID userId, Pageable pageable) {
-        Page<Recipe> recipes = recipeService.listPublishedRecipesForUser(pageable, userId);
+    public ResponseEntity<Page<RecipeDto>> getRecipes(@RequestAttribute UUID userId,
+            @RequestParam(required = false) UUID tagId, Pageable pageable) {
+        Page<Recipe> recipes = recipeService.listPublishedRecipesForUser(pageable, userId, tagId);
 
         return ResponseEntity.ok(recipes.map(recipeMapper::toRecipeDto));
     }
@@ -143,8 +144,9 @@ public class RecipeController {
 
     // Return all recipes with a draft status for a given user
     @GetMapping(path = "/drafts")
-    public ResponseEntity<Page<RecipeDto>> getDrafts(@RequestAttribute UUID userId, Pageable pageable) {
-        Page<Recipe> recipes = recipeService.listAllDraftsForUser(pageable, userId);
+    public ResponseEntity<Page<RecipeDto>> getDrafts(@RequestAttribute UUID userId,
+            @RequestParam(required = false) UUID tagId, Pageable pageable) {
+        Page<Recipe> recipes = recipeService.listAllDraftsForUser(pageable, userId, tagId);
 
         return ResponseEntity.ok(recipes.map(recipeMapper::toRecipeDto));
     }

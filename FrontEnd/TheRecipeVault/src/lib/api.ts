@@ -76,8 +76,13 @@ const scopePath: Record<RecipeScope, string> = {
     public: "/public",
 };
 
-export const getRecipes = async ({scope, page = 0, size = 10}: RecipeFilters): Promise<SpringBootPagination<Recipe>> => {
+export const getRecipes = async ({scope, page = 0, size = 10, tagId}: RecipeFilters): Promise<SpringBootPagination<Recipe>> => {
     const params = new URLSearchParams({page: String(page), size: String(size)});
+
+    // Tags belong to one user, so only their own lists can be filtered by one
+    if (tagId && scope !== "public") {
+        params.set("tagId", tagId);
+    }
 
     // The public list is open to logged-out visitors, but sends the token when there is one
     // so the backend can leave out the user's own recipes; the user's own lists need a token
