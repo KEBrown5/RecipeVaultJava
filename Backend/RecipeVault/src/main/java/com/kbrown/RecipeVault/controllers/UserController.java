@@ -1,7 +1,5 @@
 package com.kbrown.RecipeVault.controllers;
 
-import static com.kbrown.RecipeVault.util.JwtUtil.parseUserId;
-
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -9,14 +7,13 @@ import org.springframework.data.domain.Pageable;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,7 +26,6 @@ import com.kbrown.RecipeVault.domain.dtos.userDtos.CreateUserResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.GetUserByIdResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.ListAllUsersResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdatePasswordRequestDto;
-import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdatePasswordResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdateUserRequestDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdateUserResponseDto;
 import com.kbrown.RecipeVault.domain.entities.User;
@@ -79,12 +75,10 @@ public class UserController {
     }
 
     @PutMapping("/updateUser")
-    public ResponseEntity<UpdateUserResponseDto> updateUserById(@AuthenticationPrincipal Jwt jwt, 
+    public ResponseEntity<UpdateUserResponseDto> updateUserById(@RequestAttribute UUID userId, 
         @Valid @RequestBody UpdateUserRequestDto updateUserRequestDto) {
 
         UpdateUserRequest updateUserRequest = userMapper.fromUpdateUserRequestDto(updateUserRequestDto);
-        UUID userId = parseUserId(jwt);
-
         User user = userService.updateUser(updateUserRequest, userId);
 
         UpdateUserResponseDto updateUserResponseDto = userMapper.toUpdateUserResponseDto(user);
@@ -93,23 +87,20 @@ public class UserController {
     }
 
     @PutMapping("/updatePassword")
-    public ResponseEntity<UpdatePasswordResponseDto> updateUserPasswordById(@AuthenticationPrincipal Jwt jwt, 
+    public ResponseEntity<Void> updateUserPasswordById(@RequestAttribute UUID userId, 
         @Valid @RequestBody UpdatePasswordRequestDto updatePasswordRequestDto) {
         
         UpdatePasswordRequest updatePasswordRequest = userMapper.fromUpdatePasswordRequestDto(updatePasswordRequestDto);
-        UUID userId = parseUserId(jwt);
+        userService.updatePassword(updatePasswordRequest, userId);
 
-        User user = userService.updatePassword(updatePasswordRequest, userId);
-
-        UpdatePasswordResponseDto updatePasswordResponseDto = userMapper.toUpdatePasswordResponseDto(user);
-
-        return new ResponseEntity<>(updatePasswordResponseDto, HttpStatus.OK);
+        // No body to send back, so 204 No Content (the frontend skips parsing on 204)
+        return ResponseEntity.noContent().build();
     }
 
-    // @DeleteMapping ("/deleteUser/{id}")
-    // public ResponseEntity<Void> deleteUserById(@PathVariable UUID id) {
-    //     userService.deleteUserById(id);
+    @DeleteMapping
+    public ResponseEntity<Void> deleteUserById(@RequestAttribute UUID userId) {
+        userService.deleteUserById(userId);
 
-    //     return ResponseEntity.noContent().build();
-    // }
+        return ResponseEntity.noContent().build();
+    }
 }

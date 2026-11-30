@@ -1,7 +1,7 @@
 import type { UserLoginRequest } from "@/domain/domain";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { applyApiError } from "@/lib/apiFetch";
 import { useAuth } from "@/hooks/AuthContext";
@@ -19,8 +19,6 @@ export default function LoginForm() {
     // Root is chosen as the name just to signify that it came from the backend, not client side.
 
     const onSubmit = async (data) => {
-        console.log(data);
-
         if (!isValid) {
             throw new Error("Invalid login request");
         }
@@ -61,7 +59,7 @@ export default function LoginForm() {
                 </CardContent>
                 <CardFooter className = "flex justify-center">
                     <Button className = "w-1/2 text-lg" type = "submit">
-                        Register
+                        Login
                     </Button>
                 </CardFooter>
             </Card>

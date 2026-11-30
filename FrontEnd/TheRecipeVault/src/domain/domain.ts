@@ -164,6 +164,16 @@ export interface CreateUserRequest {
     passwordConfirm: string;
 }
 
+export interface UpdateUserRequest {
+    username: string;
+    email: string;
+}
+
+export interface UpdatePasswordRequest {
+    password: string;
+    confirmPassword: string;
+}
+
 export interface CreateTagRequest {
     name: string;
 }

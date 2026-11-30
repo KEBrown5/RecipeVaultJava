@@ -1,4 +1,4 @@
-import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, SpringBootPagination, Tag, UpdateRecipeRequest, UpdateRecipeResponse, UserLoginRequest } from "@/domain/domain";
+import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, SpringBootPagination, Tag, UpdatePasswordRequest, UpdateRecipeRequest, UpdateRecipeResponse, UpdateUserRequest, UserLoginRequest } from "@/domain/domain";
 import { apiFetch } from "./apiFetch";
 
 const baseRecipeUrl = "http://localhost:8080/api/v1/recipes";
@@ -37,6 +37,36 @@ export const getCurrentUser = async () => {
     const response = await apiFetch(baseAuthUrl + "/getCurrentUser");
 
     return response;
+}
+
+// Private endpoint
+// Updates the current user's username and email
+export const updateUser = async (request: UpdateUserRequest) => {
+    const response = await apiFetch(baseUserUrl + "/updateUser", {
+        method: "PUT",
+        body: JSON.stringify(request),
+    });
+
+    return response;
+}
+
+// Private endpoint
+// Sets a new password for the current user
+export const updatePassword = async (request: UpdatePasswordRequest) => {
+    const response = await apiFetch(baseUserUrl + "/updatePassword", {
+        method: "PUT",
+        body: JSON.stringify(request),
+    });
+
+    return response;
+}
+
+// Private endpoint
+// Permanently deletes the current user's account along with their recipes and images
+export const deleteAccount = async (): Promise<void> => {
+    await apiFetch(baseUserUrl, {
+        method: "DELETE",
+    });
 }
 
 // The baseRecipeUrl should be the endpoint that returns all recipes for the current user

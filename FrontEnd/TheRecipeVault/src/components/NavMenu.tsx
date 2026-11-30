@@ -7,13 +7,33 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { Button } from "./ui/button";
+import { useAuth } from "@/hooks/AuthContext";
 
 interface NavBarProps {
     isAuthenticated: boolean;
 }
 
 export default function NavMenu({isAuthenticated}: NavBarProps) {
+    const navigate = useNavigate();
+    const {user, logoutUser} = useAuth();
+
+    // Same initial as the profile page: username, then email, then "U"
+    const initial = (user?.username || user?.email || "U").charAt(0).toUpperCase();
+
+    const handleLogout = () => {
+        try {
+            logoutUser();
+            navigate('/');
+        } catch (err) {
+            console.log(err);
+        } finally {
+            
+        }
+    }
+
     return (
         <NavigationMenu className = "max-w-none w-full">
             <NavigationMenuList className = "justify-between">
@@ -34,11 +54,22 @@ export default function NavMenu({isAuthenticated}: NavBarProps) {
                 </div>
 
                 <div>
-                    {isAuthenticated ? (
-                    <Avatar>
-                        <AvatarImage src = ""/>
-                        <AvatarFallback>U</AvatarFallback>
-                    </Avatar>
+                    {isAuthenticated ? (                       
+                    <DropdownMenu>
+                        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="rounded-full"><Avatar>
+                                <AvatarImage src="" alt="User Image" />
+                                <AvatarFallback>{initial}</AvatarFallback>
+                            </Avatar></Button>} />
+                        <DropdownMenuContent className="w-32">
+                            <DropdownMenuGroup>
+                                <DropdownMenuItem onClick = {() => navigate('/profile')}>Profile</DropdownMenuItem>
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                                <DropdownMenuItem onClick = {handleLogout} variant="destructive">Log out</DropdownMenuItem>
+                            </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                     ) : (
                         <NavigationMenuItem>
                             <NavigationMenuTrigger>Account</NavigationMenuTrigger>
