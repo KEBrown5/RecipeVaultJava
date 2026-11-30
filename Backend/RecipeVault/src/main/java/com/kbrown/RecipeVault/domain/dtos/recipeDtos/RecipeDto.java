@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.kbrown.RecipeVault.domain.dtos.authDtos.UserDto;
-import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.CreateRecipeIngredientRequestDto;
+import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.RecipeIngredientDto;
 import com.kbrown.RecipeVault.domain.dtos.tagDtos.TagDto;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
@@ -18,7 +18,8 @@ public class RecipeDto {
 
     public RecipeDto(UUID id, String title, String description, int servings, int prepTime, int cookTime,
             String imageUrl, UserDto publisher, LocalDateTime createdAt, LocalDateTime updatedAt,
-            DraftStatusEnum status) {
+            DraftStatusEnum status, PublicityStatusEnum publicity, List<TagDto> tags, List<StepDto> steps,
+            List<RecipeIngredientDto> recipeIngredients) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -30,6 +31,10 @@ public class RecipeDto {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.status = status;
+        this.publicity = publicity;
+        this.tags = tags;
+        this.steps = steps;
+        this.recipeIngredients = recipeIngredients;
     }
 
     private UUID id;
@@ -45,8 +50,8 @@ public class RecipeDto {
     private DraftStatusEnum status;
     private PublicityStatusEnum publicity;
     private List<TagDto> tags;
-    private List<CreateStepRequestDto> steps;
-    private List<CreateRecipeIngredientRequestDto> recipeIngredients;
+    private List<StepDto> steps;
+    private List<RecipeIngredientDto> recipeIngredients;
     
     public UUID getId() {
         return id;
@@ -135,4 +140,38 @@ public class RecipeDto {
     public void setPublisher(UserDto publisher) {
         this.publisher = publisher;
     }
+
+    public PublicityStatusEnum getPublicity() {
+        return publicity;
+    }
+
+    public void setPublicity(PublicityStatusEnum publicity) {
+        this.publicity = publicity;
+    }
+
+    public List<TagDto> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<TagDto> tags) {
+        this.tags = tags;
+    }
+
+    public List<StepDto> getSteps() {
+        return steps;
+    }
+
+    public void setSteps(List<StepDto> steps) {
+        this.steps = steps;
+    }
+
+    public List<RecipeIngredientDto> getRecipeIngredients() {
+        return recipeIngredients;
+    }
+
+    public void setRecipeIngredients(List<RecipeIngredientDto> recipeIngredients) {
+        this.recipeIngredients = recipeIngredients;
+    }
+
+    
 }

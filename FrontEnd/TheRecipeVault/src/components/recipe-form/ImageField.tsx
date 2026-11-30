@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/input";
+import { useImage } from "@/hooks/useImage";
 import type { RecipeFormValues } from "./recipeFormValues";
 
 // Image file picker. When editing, leaving it empty keeps the recipe's current image
@@ -16,10 +17,12 @@ export function ImageField({ hasExistingImage }: { hasExistingImage: boolean }) 
 }
 
 // Shows the newly picked image, or the recipe's current one when nothing new is picked
-export function ImagePreview({ existingImageUrl }: { existingImageUrl?: string }) {
+// The existing image is fetched through useImage, since it needs the auth header and the backend's host
+export function ImagePreview({ existingImagePath }: { existingImagePath?: string }) {
     const { control } = useFormContext<RecipeFormValues>();
     const files = useWatch({ control, name: "image" });
-    const previewUrl = useObjectUrl(files?.[0]) ?? existingImageUrl;
+    const { src: existingSrc } = useImage(existingImagePath);
+    const previewUrl = useObjectUrl(files?.[0]) ?? existingSrc;
 
     if (!previewUrl) {
         return (

@@ -12,7 +12,9 @@ import com.kbrown.RecipeVault.domain.dtos.recipeDtos.RecipeDto;
 import com.kbrown.RecipeVault.domain.dtos.recipeDtos.UpdateRecipeRequestDto;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        uses = { RecipeIngredientMapper.class })
 public interface RecipeMapper {
     
     // Custom mapping here makes it ignore the recipeIngredientDtos, which is needed

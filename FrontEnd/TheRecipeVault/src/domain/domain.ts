@@ -5,13 +5,14 @@ export interface Recipe {
     servings: number;
     prepTime: number;
     cookTime: number;
-    createdAt?: Date;
-    updatedAt?: Date;
     imageUrl?: string;
     status: RecipeStatus;
-    publicity: PublicityStatusEnum;
-    publisher: User;
-    tags?: string[];
+    createdAt: Date;
+    updatedAt: Date;
+    publicity?: PublicityStatusEnum;
+    tags?: Tag[];
+    steps?: Step[];
+    recipeIngredients?: RecipeIngredientRequest[];
 }
 
 export interface Tag {
@@ -37,7 +38,6 @@ export interface Step {
 export interface Ingredient {
     id: string;
     name: string;
-    notes: string | null;
 }
 
 export interface RecipeIngredient {
@@ -99,8 +99,6 @@ export interface UpdateRecipeResponse {
 }
 
 // Matches the backend's RecipeDto (GET /recipes/{id}).
-// steps, recipeIngredients, tags and publicity are optional because the backend
-// doesn't send them yet - the edit page uses them as soon as it does
 export interface GetRecipeDetailsResponse {
     id: string;
     title: string;
@@ -112,10 +110,10 @@ export interface GetRecipeDetailsResponse {
     status: RecipeStatus;
     createdAt: Date;
     updatedAt: Date;
-    publicity?: PublicityStatusEnum;
-    tags?: Tag[];
-    steps?: Step[];
-    recipeIngredients?: RecipeIngredientRequest[];
+    publicity: PublicityStatusEnum;
+    tags: Tag[];
+    steps: Step[];
+    recipeIngredients: RecipeIngredientRequest[];
 }
 
 export interface SpringBootPagination<T> {

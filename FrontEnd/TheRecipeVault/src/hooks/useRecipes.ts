@@ -1,4 +1,4 @@
-import { createRecipe, getRecipe, getRecipes, updateRecipe } from '@/lib/api'
+import { createRecipe, deleteRecipe, getRecipe, getRecipes, updateRecipe } from '@/lib/api'
 import {
   useQuery,
   useMutation,
@@ -38,5 +38,15 @@ export function useUpdateRecipe() {
 }
 
 export function useDeleteRecipe() {
-
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: deleteRecipe,
+        // The second argument is whatever was passed to mutate(), here the id
+        onSuccess: (_data, id) => {
+            // Drop the deleted recipe's cached detail query instead of refetching it (it would 404)
+            queryClient.removeQueries({ queryKey: recipeKeys.detail(id) });
+            // Refetch the list so the recipe disappears from it
+            queryClient.invalidateQueries({ queryKey: recipeKeys.list() });
+        },
+    });
 }

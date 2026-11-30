@@ -4,15 +4,13 @@ import java.util.UUID;
 
 public class CreateIngredientRequestDto {
     private String name;
-    private String notes;
 
-    
+
     public CreateIngredientRequestDto() {
     }
-    
-    public CreateIngredientRequestDto(String name, String notes) {
+
+    public CreateIngredientRequestDto(String name) {
         this.name = name;
-        this.notes = notes;
     }
 
     public String getName() {
@@ -22,12 +20,4 @@ public class CreateIngredientRequestDto {
     public void setName(String name) {
         this.name = name;
     }
-
-    public String getNotes() {
-        return notes;
-    }
-
-    public void setNotes(String notes) {
-        this.notes = notes;
-    }  
 }

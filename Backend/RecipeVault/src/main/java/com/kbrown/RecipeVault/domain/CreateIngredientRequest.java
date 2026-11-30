@@ -5,15 +5,13 @@ import java.util.UUID;
 public class CreateIngredientRequest {
     private UUID id;
     private String name;
-    private String notes;
 
     public CreateIngredientRequest() {
     }
 
-    public CreateIngredientRequest(UUID id, String name, String notes) {
+    public CreateIngredientRequest(UUID id, String name) {
         this.id = id;
         this.name = name;
-        this.notes = notes;
     }
 
     public UUID getId() {
@@ -31,12 +29,4 @@ public class CreateIngredientRequest {
     public void setName(String name) {
         this.name = name;
     }
-
-    public String getNotes() {
-        return notes;
-    }
-
-    public void setNotes(String notes) {
-        this.notes = notes;
-    }  
 }

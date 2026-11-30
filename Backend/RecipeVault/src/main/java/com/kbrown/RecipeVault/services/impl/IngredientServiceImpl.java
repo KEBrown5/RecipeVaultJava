@@ -34,9 +34,6 @@ public class IngredientServiceImpl implements IngredientService {
 
         Ingredient ingredient = new Ingredient();
         ingredient.setName(request.getName());
-        if (request.getNotes() != null) {
-            ingredient.setNotes(request.getNotes());
-        }
 
         return ingredientRepository.save(ingredient);
     }
@@ -66,6 +63,6 @@ public class IngredientServiceImpl implements IngredientService {
     public Ingredient findOrCreate(String rawName) {
         String name = rawName.trim().replaceAll("\\s+", " ");
         return ingredientRepository.findByNameIgnoreCase(name)
-                .orElseGet(() -> ingredientRepository.save(new Ingredient(null, name, null, null)));
+                .orElseGet(() -> ingredientRepository.save(new Ingredient(null, name, null)));
     }
 }

@@ -1,14 +1,14 @@
 package com.kbrown.RecipeVault.domain.dtos.recipeDtos;
 
-public class CreateStepRequestDto {
+public class StepDto {
     private String name;
     private String description;
 
-    public CreateStepRequestDto() {
+    public StepDto() {
 
     }
 
-    public CreateStepRequestDto(String name, String description) {
+    public StepDto(String name, String description) {
         this.name = name;
         this.description = description;
     }

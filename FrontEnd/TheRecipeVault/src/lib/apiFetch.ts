@@ -4,6 +4,7 @@ import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 
 interface ApiFetchOptions extends RequestInit {
     auth?: boolean; // defaults to true
+    responseType?: "json" | "blob"; // Defaults to json
 }
 
 // Helper function for creating API requests
@@ -11,7 +12,7 @@ interface ApiFetchOptions extends RequestInit {
 // If an endpoint should be public (such as login) set the auth flag to false
 export const apiFetch = async <T = unknown> (
     url: string,
-    {auth = true, ...options}: ApiFetchOptions = {},
+    {auth = true, responseType = "json", ...options}: ApiFetchOptions = {},
 ) => {
     const headers = new Headers(options.headers);
 
@@ -45,7 +46,9 @@ export const apiFetch = async <T = unknown> (
 
     if (response.status === 204) return undefined as T; // no body to parse
 
-    return response.json();
+    // If the response type is expecting binary, return blobl
+    // Otherwise default to JSON
+    return responseType === "blob" ? response.blob() : response.json();
 };
 
 // Helper functions to create error objects that can return the exceptions

@@ -35,7 +35,7 @@ export default function RecipeEditorPage() {
     return (
         <RecipeForm
             defaultValues={recipe ? toFormValues(recipe) : emptyRecipe}
-            existingImageUrl={recipe?.imageUrl}
+            existingImagePath={recipe?.imageUrl}
             publishLabel={isEditing ? "Save & publish" : "Publish"}
             onSubmit={save}
         />

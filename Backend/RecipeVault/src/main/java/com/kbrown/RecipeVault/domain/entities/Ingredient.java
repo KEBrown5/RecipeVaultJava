@@ -16,16 +16,15 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity 
-@Table(name = "ingredeints")
+@Table(name = "ingredients")
 public class Ingredient {
     public Ingredient() {
 
     }
 
-    public Ingredient(UUID id, String name, String notes, List<RecipeIngredient> recipeIngredients) {
+    public Ingredient(UUID id, String name, List<RecipeIngredient> recipeIngredients) {
         this.id = id;
         this.name = name;
-        this.notes = notes;
         this.recipeIngredients = recipeIngredients;
     }
 
@@ -36,11 +35,6 @@ public class Ingredient {
 
     @Column(name = "name", nullable = false)
     private String name;
-
-    // This would give users the chance to add additional qualifiers
-    // to their ingredient, such as "diced" or "smoked"
-    @Column(name = "notes")
-    private String notes;
 
     @OneToMany(mappedBy = "ingredient", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RecipeIngredient> recipeIngredients = new ArrayList<>();
@@ -59,14 +53,6 @@ public class Ingredient {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getNotes() {
-        return notes;
-    }
-
-    public void setNotes(String notes) {
-        this.notes = notes;
     }
 
     public List<RecipeIngredient> getRecipeIngredients() {
