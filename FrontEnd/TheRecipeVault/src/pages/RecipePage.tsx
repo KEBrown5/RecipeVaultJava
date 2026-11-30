@@ -24,11 +24,6 @@ export default function RecipePage() {
         });
     };
 
-    // TODO - Add auth checking
-    // if (data?.publicity === "PRIVATE") {
-
-    // }
-
     if (isError) {
         return(
             <p>Error loading recipe: {error.message}</p>
