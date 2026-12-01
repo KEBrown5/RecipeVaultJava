@@ -34,8 +34,26 @@ export default function NavMenu({isAuthenticated}: NavBarProps) {
         }
     }
 
+    // Sizing for every link and the Account trigger lives here, targeted by their
+    // data-slot attributes, so the shared ui/ primitives stay untouched.
+    // Slightly smaller on phones (base) and larger from md: up.
+    const navSizing = [
+        "max-w-none w-full",
+        "**:data-[slot=navigation-menu-link]:text-base",
+        "**:data-[slot=navigation-menu-link]:px-3",
+        "**:data-[slot=navigation-menu-link]:py-2",
+        "md:**:data-[slot=navigation-menu-link]:text-xl",
+        "md:**:data-[slot=navigation-menu-link]:px-4",
+        "md:**:data-[slot=navigation-menu-link]:py-2.5",
+        "**:data-[slot=navigation-menu-trigger]:h-10",
+        "**:data-[slot=navigation-menu-trigger]:text-base",
+        "md:**:data-[slot=navigation-menu-trigger]:h-12",
+        "md:**:data-[slot=navigation-menu-trigger]:px-4",
+        "md:**:data-[slot=navigation-menu-trigger]:text-xl",
+    ].join(" ");
+
     return (
-        <NavigationMenu className = "max-w-none w-full">
+        <NavigationMenu className = {navSizing}>
             <NavigationMenuList className = "justify-between">
                 <div className = "flex">
                     {/* Render is used in place of href to create Link components that are attatched
@@ -59,7 +77,7 @@ export default function NavMenu({isAuthenticated}: NavBarProps) {
                 <div>
                     {isAuthenticated ? (                       
                     <DropdownMenu>
-                        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="rounded-full"><Avatar>
+                        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="rounded-full size-10 md:size-12"><Avatar className="size-10 md:size-12">
                                 <AvatarImage src="" alt="User Image" />
                                 <AvatarFallback>{initial}</AvatarFallback>
                             </Avatar></Button>} />

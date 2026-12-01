@@ -21,7 +21,7 @@ export function BasicInfoFields() {
                 <Textarea id="description" className="min-h-32" placeholder="What makes this recipe special?" {...register("description")} />
             </FormField>
 
-            <div className="grid w-full grid-cols-3 gap-3">
+            <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
                 <FormField label="Servings" htmlFor="servings" error={errors.servings}>
                     <Input id="servings" type="number" min={1} {...register("servings", { valueAsNumber: true })} />
                 </FormField>

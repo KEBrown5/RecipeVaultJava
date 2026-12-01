@@ -20,7 +20,7 @@ export default function App() {
         <Routes>
           {/* Maps browser paths to the pages */}
           {/* All three lists share one page; scope picks which recipes the backend returns */}
-          <Route path = "/" element = {<ProtectedRoute><RecipeListPage scope = "private" emptyText = "No Recipes" /></ProtectedRoute>} />
+          <Route path = "/" element = {<ProtectedRoute><RecipeListPage scope = "private" emptyText = "You have no recipes" /></ProtectedRoute>} />
           <Route path = "/login" element = {<LoginPage />} />
           <Route path = "/register" element = {<RegisterPage />} />
           <Route path = "/public" element = {<RecipeListPage scope = "public" emptyText = "No Public Recipes" />} />
@@ -30,7 +30,7 @@ export default function App() {
               The different keys make React start a fresh form when switching between them */}
           <Route path = "/profile" element = {<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path = "/createRecipe" element = {<ProtectedRoute><RecipeEditorPage key = "create" /></ProtectedRoute>} />
-          <Route path = "/recipes/drafts" element = {<ProtectedRoute><RecipeListPage scope = "drafts" emptyText = "No Drafts" /></ProtectedRoute>} />
+          <Route path = "/recipes/drafts" element = {<ProtectedRoute><RecipeListPage scope = "drafts" emptyText = "You have no drafts" /></ProtectedRoute>} />
           <Route path = "/recipes/:id/edit" element = {<ProtectedRoute><RecipeEditorPage key = "edit" /></ProtectedRoute>} />
           <Route path = "/recipes/:id" element = {<RecipePage />} />
           <Route path = "*" element = {<NotFoundPage />} />

@@ -38,7 +38,7 @@ export default function LoginForm() {
     }
 
     return (
-        <form className = "flex justify-center" onSubmit = {handleSubmit(onSubmit)}>
+        <form className = "flex justify-center px-4" onSubmit = {handleSubmit(onSubmit)}>
             <Card className = "w-full max-w-sm">
                 <CardHeader className = "justify-center">
                     <CardTitle>Login</CardTitle>

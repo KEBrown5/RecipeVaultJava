@@ -46,41 +46,43 @@ export default function RecipePage() {
     const isOwner = !!auth.user && data.publisher?.id === auth.user.id;
 
     return (
-        <Card className = "w-3/4 justify-self-center">
-            <CardHeader className = "flex w-full">
-                <div className = "flex items-end gap-2">
-                    <CardTitle className = "text-5xl">{data.title}</CardTitle>
+        // Phones: full width with a small side gutter, header and image stacked.
+        // md: and up: the original 3/4-width side-by-side layout
+        <Card className = "mx-4 md:mx-auto md:w-3/4 justify-self-center">
+            <CardHeader className = "flex w-full flex-col gap-3 md:flex-row">
+                <div className = "flex flex-wrap items-end gap-x-2">
+                    <CardTitle className = "text-3xl md:text-5xl">{data.title}</CardTitle>
                     <p className = "mb-1">By {data.publisher?.username}</p>
                 </div>
-                <div className = "flex flex-1 justify-end gap-2">
+                <div className = "flex flex-1 md:justify-end gap-2">
                     {isOwner && <Button onClick = {() => navigate(`/recipes/${data.id}/edit`)}>Edit</Button>}
                     {isOwner && <Button variant = "destructive" disabled = {deleteRecipe.isPending} onClick = {handleDelete}>Delete</Button>}
                 </div>
             </CardHeader>
             <CardContent>
-                <div className = "flex gap-1">
-                    <div className = "w-1/4 aspect-square shrink-0 overflow-hidden">
+                <div className = "flex flex-col gap-3 md:flex-row md:gap-1">
+                    <div className = "w-full max-w-sm self-center md:w-1/4 md:max-w-none md:self-auto aspect-square shrink-0 overflow-hidden">
                         <RecipeImage path = {data.imageUrl}></RecipeImage>
                     </div>
-                    <div className = "w-3/4 flex flex-col">
+                    <div className = "w-full md:w-3/4 flex flex-col gap-3 md:gap-0">
                         <div>
-                            <p className = "text-xl">{data.description}</p>
+                            <p className = "text-base md:text-xl">{data.description}</p>
                         </div>
                         <div className = "mt-auto">
-                            <p className = "text-2xl">Servings: {data.servings}</p>
-                            <p className = "text-2xl">Prep Time: {data.prepTime}</p>
-                            <p className = "text-2xl">Cook Time: {data.cookTime}</p>  
-                        </div>                
+                            <p className = "text-lg md:text-2xl">Servings: {data.servings}</p>
+                            <p className = "text-lg md:text-2xl">Prep Time: {data.prepTime}</p>
+                            <p className = "text-lg md:text-2xl">Cook Time: {data.cookTime}</p>
+                        </div>
                     </div>
                 </div>
 
                 <hr className = "w-full my-1"></hr>
 
                 <div>
-                    <h2 className = "text-2xl">Ingredients</h2>
+                    <h2 className = "text-xl md:text-2xl">Ingredients</h2>
                     <ul className = "list-disc pl-6">
                         {data.recipeIngredients?.map((ingredient, i) => (
-                            <li key = {i} className = "text-2xl">
+                            <li key = {i} className = "text-lg md:text-2xl">
                                 {ingredient.quantity} {ingredient.unit} {ingredient.name} 
                             </li>
                         ))}
@@ -90,10 +92,10 @@ export default function RecipePage() {
                 <hr className = "w-full my-1"></hr>
 
                 <div>
-                    <h2 className = "text-2xl">Instructions</h2>
+                    <h2 className = "text-xl md:text-2xl">Instructions</h2>
                     <ol className = "list-decimal pl-5">
                         {data.steps?.map((step, i) => (
-                            <li key = {i} className = "text-xl">
+                            <li key = {i} className = "text-base md:text-xl">
                                 {step.name} {step.description}
                             </li>
                         ))}

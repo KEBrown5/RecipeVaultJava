@@ -28,10 +28,11 @@ function StepRow({ index, onRemove }: { index: number; onRemove: () => void }) {
 
     return (
         <div className="flex flex-col gap-1">
-            <div className="flex w-full items-start gap-2">
+            {/* Phones: number, title and delete on one row, instructions beneath. sm: and up: one row */}
+            <div className="flex w-full flex-wrap items-start gap-2 sm:flex-nowrap">
                 <span className="mt-1.5 w-6 shrink-0 text-right text-sm text-muted-foreground">{index + 1}.</span>
-                <Input className="w-48" placeholder="Step title" {...register(`steps.${index}.name`, { required: "Step title is required" })} />
-                <Textarea className="min-h-8 flex-1 resize-none" rows={1} placeholder="Instructions" {...register(`steps.${index}.description`, { required: "Instructions are required" })} />
+                <Input className="min-w-0 flex-1 sm:w-48 sm:flex-none" placeholder="Step title" {...register(`steps.${index}.name`, { required: "Step title is required" })} />
+                <Textarea className="order-last min-h-8 basis-full resize-none sm:order-none sm:basis-auto sm:flex-1" rows={1} placeholder="Instructions" {...register(`steps.${index}.description`, { required: "Instructions are required" })} />
                 <Button variant="destructive" type="button" onClick={onRemove}>Delete</Button>
             </div>
             <FieldError error={stepErrors?.name} />
