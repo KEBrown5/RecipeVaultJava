@@ -201,8 +201,8 @@ public class RecipeServiceImpl implements RecipeService {
 
     // List all published recipes for the current user
     @Override 
-    public Page<Recipe> listPublishedRecipesForUser(Pageable pageable, UUID userId) {
-        return recipeRepository.findByStatusAndPublisherId(DraftStatusEnum.PUBLISHED, userId, pageable);
+    public Page<Recipe> listPublishedRecipesForUser(Pageable pageable, UUID userId, UUID tagId) {
+        return listOwnRecipesByStatus(DraftStatusEnum.PUBLISHED, userId, tagId, pageable);
     }
 
     @Override
@@ -211,8 +211,18 @@ public class RecipeServiceImpl implements RecipeService {
     }
 
     @Override
-    public Page<Recipe> listAllDraftsForUser(Pageable pageable, UUID userId) {
-        return recipeRepository.findByStatusAndPublisherId(DraftStatusEnum.DRAFT, userId, pageable);
+    public Page<Recipe> listAllDraftsForUser(Pageable pageable, UUID userId, UUID tagId) {
+        return listOwnRecipesByStatus(DraftStatusEnum.DRAFT, userId, tagId, pageable);
+    }
+
+    // The user's own recipes with the given status, narrowed to one tag when tagId is set.
+    // Recipes are matched on publisher too, so another user's tag id just returns an empty page
+    private Page<Recipe> listOwnRecipesByStatus(DraftStatusEnum status, UUID userId, UUID tagId, Pageable pageable) {
+        if (tagId == null) {
+            return recipeRepository.findByStatusAndPublisherId(status, userId, pageable);
+        }
+
+        return recipeRepository.findByStatusAndPublisherIdAndTagsId(status, userId, tagId, pageable);
     }
 
     @Override

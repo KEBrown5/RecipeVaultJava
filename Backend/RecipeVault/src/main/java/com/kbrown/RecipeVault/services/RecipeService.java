@@ -22,11 +22,11 @@ public interface RecipeService {
 
     void deleteRecipeForUser(UUID userId, UUID recipeId);
 
-    // Gets a user's private, published recipes
-    Page<Recipe> listPublishedRecipesForUser(Pageable pageable, UUID userId);
+    // Gets a user's private, published recipes. tagId is optional; when set, only recipes with that tag are returned
+    Page<Recipe> listPublishedRecipesForUser(Pageable pageable, UUID userId, UUID tagId);
 
-    // Gets a user's private, draft recipes
-    Page<Recipe> listAllDraftsForUser(Pageable pageable, UUID userId);
+    // Gets a user's private, draft recipes. tagId is optional; when set, only recipes with that tag are returned
+    Page<Recipe> listAllDraftsForUser(Pageable pageable, UUID userId, UUID tagId);
 
     // Gets published public recipes for display on the public page, leaving out the
     // given user's own recipes (they show on the home page). userId may be null

@@ -1,9 +1,6 @@
-import type { Recipe } from "@/domain/domain";
-import { useRecipes } from "@/hooks/useRecipes"
+import type { Recipe, Tag } from "@/domain/domain";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
-import { Button } from "./ui/button";
-import { useState } from "react";
 import RecipeImage from "./RecipeImage";
 
 // This list can be used to display a list of Recipes.
@@ -11,27 +8,13 @@ import RecipeImage from "./RecipeImage";
 // of recipes to display, such as private, public, drafts, etc...
 
 // TODO - Add sorting
+// Loading, error and empty states are handled by the parent before rendering this
 interface RecipeListProps {
-    recipes: Recipe[] | null;
-    loading: boolean;
-    error: string | null;
-    page: number;
+    recipes: Recipe[];
 }
 
 export default function RecipeList(props: RecipeListProps) {
     const navigate = useNavigate();
-
-    if (props.error) {
-        return (
-            <p>Error fetching list: {props.error}</p>
-        );
-    }
-
-    if (props.loading) {
-        return (
-            <p>Loading...</p>
-        );
-    }
 
     // Date object is returned in ISO 8601 format
     // This cleans it up for user presentation
@@ -47,7 +30,7 @@ export default function RecipeList(props: RecipeListProps) {
 
     return (
         <div className = "flex flex-col" id = "recipeContainer">
-            {props.recipes?.map((recipe) => (       
+            {props.recipes.map((recipe) => (       
                 <Card onClick = {() => navToRecipe(recipe.id)} className = "flex flex-row w-full h-full gap-0 p-2" key = {recipe.id}>
                     <div className = "h-75 w-75">
                         <RecipeImage path = {recipe.imageUrl}></RecipeImage>

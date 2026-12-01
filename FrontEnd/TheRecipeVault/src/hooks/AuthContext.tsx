@@ -8,6 +8,7 @@ import {
     type ReactNode,
 } from "react";
 
+import { useQueryClient } from "@tanstack/react-query";
 import type { User, UserLoginRequest } from "../domain/domain";
 import { getCurrentUser, login } from "../lib/api";
 
@@ -29,6 +30,7 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
+    const queryClient = useQueryClient();
 
     const isAuthenticated = user !== null;
 
@@ -63,15 +65,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
         async (request: UserLoginRequest) => {
             const responseBody = await login(request);
             localStorage.setItem("token", responseBody.token);
+            // Cached query keys don't include the user, so drop anything fetched as someone else
+            queryClient.resetQueries();
             await loadCurrentUser();
         },
-        [loadCurrentUser],
+        [loadCurrentUser, queryClient],
     );
 
     const logoutUser = useCallback(() => {
         localStorage.removeItem("token");
         setUser(null);
-    }, []);
+        // Clears cached data (e.g. private recipes and drafts) so the next user can't see it.
+        // resetQueries also refetches anything still on screen, now without the token
+        queryClient.resetQueries();
+    }, [queryClient]);
 
     useEffect(() => {
         loadCurrentUser();

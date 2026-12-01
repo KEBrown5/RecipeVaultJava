@@ -2,9 +2,8 @@ import { useController, useFormContext } from "react-hook-form";
 import CreatableSelect from "react-select/creatable";
 import { FormField } from "@/components/ui/FormField";
 import { useCreateTag, useTags } from "@/hooks/useTags";
+import type { TagOption } from "@/domain/domain";
 import type { RecipeFormValues } from "./recipeFormValues";
-
-type TagOption = { label: string; value: string };   // value is the tag's id
 
 // Multi-select of the user's tags. Creating a new tag calls POST /tags right away,
 // so the form only ever holds IDs of tags that already exist

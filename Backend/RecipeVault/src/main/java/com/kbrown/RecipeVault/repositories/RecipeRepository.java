@@ -34,6 +34,9 @@ public interface RecipeRepository extends JpaRepository<Recipe, UUID> {
 
     Page<Recipe> findByStatusAndPublisherId(DraftStatusEnum status, UUID userId, Pageable pageable);
 
+    // Same as above, but only recipes that have the given tag ("TagsId" = a tag in recipe.tags with this id)
+    Page<Recipe> findByStatusAndPublisherIdAndTagsId(DraftStatusEnum status, UUID userId, UUID tagId, Pageable pageable);
+
     // Used to check image access without loading the recipe
     boolean existsByImageUrlAndPublisherId(String imageUrl, UUID userId);
 
