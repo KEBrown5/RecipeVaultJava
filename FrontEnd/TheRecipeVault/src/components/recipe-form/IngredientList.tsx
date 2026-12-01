@@ -38,16 +38,17 @@ function IngredientRow({ index, onRemove }: { index: number; onRemove: () => voi
 
     return (
         <div className="flex flex-col gap-1">
-            <div className="flex w-full items-center gap-2">
-                <Input className="w-24" type="number" step="any" placeholder="Qty" {...register(`recipeIngredients.${index}.quantity`, { valueAsNumber: true })} />
-                <Input className="w-28" placeholder="Unit" {...register(`recipeIngredients.${index}.unit`)} />
+            {/* Phones: ingredient name on its own row, qty/unit/delete beneath it. sm: and up: one row */}
+            <div className="flex w-full flex-wrap items-center gap-2 sm:flex-nowrap">
+                <Input className="min-w-0 flex-1 sm:w-24 sm:flex-none" type="number" step="any" placeholder="Qty" {...register(`recipeIngredients.${index}.quantity`, { valueAsNumber: true })} />
+                <Input className="min-w-0 flex-1 sm:w-28 sm:flex-none" placeholder="Unit" {...register(`recipeIngredients.${index}.unit`)} />
                 <Controller
                     control={control}
                     name={`recipeIngredients.${index}.name`}
                     rules={{ required: "Choose or create an ingredient" }}
                     render={({ field }) => (
                         <AsyncCreatableSelect<IngredientOption, false>
-                            className="min-w-0 flex-1"
+                            className="order-first min-w-0 basis-full sm:order-none sm:basis-auto sm:flex-1"
                             instanceId={`ingredient-${index}`}
                             cacheOptions
                             loadOptions={loadIngredients}

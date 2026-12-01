@@ -31,20 +31,21 @@ export default function RecipeList(props: RecipeListProps) {
     return (
         <div className = "flex flex-col" id = "recipeContainer">
             {props.recipes.map((recipe) => (       
-                <Card onClick = {() => navToRecipe(recipe.id)} className = "flex flex-row w-full h-full gap-0 p-2" key = {recipe.id}>
-                    <div className = "h-75 w-75">
+                // Phones: image on top of the text. sm: and up: image beside the text
+                <Card onClick = {() => navToRecipe(recipe.id)} className = "flex flex-col sm:flex-row w-full h-full gap-0 p-2" key = {recipe.id}>
+                    <div className = "h-48 w-full sm:h-75 sm:w-75 sm:shrink-0">
                         <RecipeImage path = {recipe.imageUrl}></RecipeImage>
                     </div>
                     <div className = "flex flex-1 flex-col">
-                        <CardHeader>
-                            <CardTitle className = "text-3xl">{recipe.title}</CardTitle>
+                        <CardHeader className = "mt-2 sm:mt-0">
+                            <CardTitle className = "text-2xl md:text-3xl">{recipe.title}</CardTitle>
                         </CardHeader>
 
                         <hr className = "w-full"></hr>
 
-                        <CardContent className = "mt-5">
+                        <CardContent className = "mt-3 md:mt-5">
                             <div>
-                                <p className = "text-xl">{recipe.description}</p>
+                                <p className = "text-base md:text-xl">{recipe.description}</p>
                             </div>
                         </CardContent>
                         <CardFooter className = "mt-auto">

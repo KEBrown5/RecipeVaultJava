@@ -39,7 +39,7 @@ export default function RecipeForm({ defaultValues, existingImagePath, publishLa
 
     return (
         <FormProvider {...form}>
-            <form className="mx-auto w-full max-w-4xl" onSubmit={handleSubmit(submit)}>
+            <form className="mx-auto w-full max-w-4xl px-3 lg:px-0" onSubmit={handleSubmit(submit)}>
                 <Card>
                     <CardContent className="flex flex-col gap-6">
                         <div className="grid gap-6 md:grid-cols-2">

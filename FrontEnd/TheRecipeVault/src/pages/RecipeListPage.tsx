@@ -89,7 +89,7 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
     const recipes = data.content;
 
     return (
-        <div className = "flex flex-col p-5">
+        <div className = "flex flex-col p-3 md:p-5">
             {canFilterByTag && (
                 <Select
                     items = {[{label: "All tags", value: null}, ...tagOptions]}
@@ -113,7 +113,11 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
                     </SelectContent>
                 </Select>
             )}
-            {recipes.length === 0 ? (<p>{emptyText}</p>)
+            {recipes.length === 0 ? (
+                <div className = "flex justify-center">
+                    <p>{emptyText}</p>
+                </div>
+            )
             : (
                 <RecipeList recipes = {recipes} />
             )}

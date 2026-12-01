@@ -24,7 +24,7 @@ export default function ProfilePage() {
     }
 
     return (
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-5">
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-3 md:gap-6 md:p-5">
             <ProfileHeader user={user} />
             <AccountDetailsForm user={user} />
             <ChangePasswordForm />
@@ -40,12 +40,12 @@ function ProfileHeader({ user }: { user: User }) {
     return (
         <Card>
             <CardContent className="flex items-center gap-4">
-                <Avatar className="size-16">
-                    <AvatarFallback className="text-2xl">{initial}</AvatarFallback>
+                <Avatar className="size-12 shrink-0 md:size-16">
+                    <AvatarFallback className="text-xl md:text-2xl">{initial}</AvatarFallback>
                 </Avatar>
-                <div className="flex flex-col">
-                    <CardTitle className="text-3xl">{user.username}</CardTitle>
-                    <CardDescription className="text-base">{user.email}</CardDescription>
+                <div className="flex min-w-0 flex-col">
+                    <CardTitle className="text-2xl break-words md:text-3xl">{user.username}</CardTitle>
+                    <CardDescription className="text-sm break-all md:text-base">{user.email}</CardDescription>
                 </div>
             </CardContent>
         </Card>
@@ -92,7 +92,7 @@ function AccountDetailsForm({ user }: { user: User }) {
         <form onSubmit={handleSubmit(onSubmit)}>
             <Card>
                 <CardHeader>
-                    <CardTitle className="text-2xl">Account details</CardTitle>
+                    <CardTitle className="text-xl md:text-2xl">Account details</CardTitle>
                     <CardDescription>Changing your email will sign you out so you can log in with the new one.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
@@ -113,7 +113,7 @@ function AccountDetailsForm({ user }: { user: User }) {
                     {errors.root?.message && <p className="text-sm text-destructive">{errors.root.message}</p>}
                     {saved && <p className="text-sm text-muted-foreground">Account details saved.</p>}
                 </CardContent>
-                <CardFooter className="flex justify-end gap-3">
+                <CardFooter className="flex flex-wrap justify-end gap-3">
                     <Button type="button" variant="outline" disabled={!isDirty || isSubmitting} onClick={() => reset()}>
                         Cancel
                     </Button>
@@ -153,7 +153,7 @@ function ChangePasswordForm() {
         <form onSubmit={handleSubmit(onSubmit)}>
             <Card>
                 <CardHeader>
-                    <CardTitle className="text-2xl">Change password</CardTitle>
+                    <CardTitle className="text-xl md:text-2xl">Change password</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
                     <FormField label="New password" htmlFor="password" error={errors.password}>
@@ -216,7 +216,7 @@ function DeleteAccountCard({ user }: { user: User }) {
     return (
         <Card className="border-destructive">
             <CardHeader>
-                <CardTitle className="text-2xl text-destructive">Delete account</CardTitle>
+                <CardTitle className="text-xl md:text-2xl text-destructive">Delete account</CardTitle>
                 <CardDescription>
                     This permanently deletes your account, recipes, tags and images. This can't be undone.
                 </CardDescription>
@@ -232,7 +232,7 @@ function DeleteAccountCard({ user }: { user: User }) {
                 </CardContent>
             )}
 
-            <CardFooter className="flex justify-end gap-3">
+            <CardFooter className="flex flex-wrap justify-end gap-3">
                 {confirming ? (
                     <>
                         <Button type="button" variant="outline" disabled={deleting} onClick={cancel}>Cancel</Button>
