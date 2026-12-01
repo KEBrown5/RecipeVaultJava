@@ -4,7 +4,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { type RecipeScope, type TagOption } from "@/domain/domain";
 import { useRecipes } from "@/hooks/useRecipes";
 import { useTags } from "@/hooks/useTags";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
 // One page for every paginated recipe list (private, public, drafts).
@@ -30,6 +30,16 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
     // Get the tag options to display to the user
     const tagOptions: TagOption[] = (tagData?.content ?? []).map((tag) => ({label: tag.name, value: tag.id}));
 
+    // Tag options are being used here just because they fit the label/value
+    const sortOptions: TagOption[] = [
+        {label: "Newest", value: "createdAt,desc"},
+        {label: "Oldest", value: "createdAt,asc"},
+        {label: "TitleDesc", value: "Title,desc"}
+    ];
+
+    // Tag option is used here just because its fields match what we need, not because its a tag object
+    const sortOption = sortOptions.find(o => o.value === searchParams.get("sort")) ?? null;
+
     // Spring's Pageable is 0-indexed, so the first page is 0. Garbage, negative or absurdly large values
     // fall back to 0 (huge pages overflow the backend's row offset and return a 500)
     const parsedPage = Number(searchParams.get("page"));
@@ -38,7 +48,7 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
     // The selected tag also lives in the URL (?tag=<id>); a stray tag on the public page is ignored
     const tagId = canFilterByTag ? searchParams.get("tag") ?? undefined : undefined;
 
-    const {data, isPending, isError, error} = useRecipes({ scope, page, tagId });
+    const {data, isPending, isError, error} = useRecipes({ scope, page, tagId, sort: sortOption?.value ?? undefined });
 
     const setPage = (newPage: number, replace = false) => {
         setSearchParams(prev => {
@@ -68,6 +78,19 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
         });
     };
 
+    const setSortOption = (newOption: string | null) => {
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
+            if (newOption) {
+                next.set("sort", newOption);
+            } else {
+                next.delete("sort");
+            }
+            next.delete("page");
+            return next;
+        });
+    };
+
     // If the current page no longer exists (e.g. its last recipe was deleted), step back to the last real page.
     // replace: true so this correction doesn't add an extra entry to the browser history
     useEffect(() => {
@@ -90,21 +113,44 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
 
     return (
         <div className = "flex flex-col p-3 md:p-5">
-            {canFilterByTag && (
-                <Select
-                    items = {[{label: "All tags", value: null}, ...tagOptions]}
-                    value = {tagId ?? null}
-                    onValueChange = {(value) => setTag(value as string | null)}
+            <div className = "flex">
+                {canFilterByTag && (
+                    <Select
+                        items = {[{label: "All tags", value: null}, ...tagOptions]}
+                        value = {tagId ?? null}
+                        onValueChange = {(value) => setTag(value as string | null)}
+                    >
+                        <SelectTrigger className = "w-full max-w-48">
+                            <SelectValue/>
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectLabel>Tags</SelectLabel>
+                                {/* value null clears the filter */}
+                                <SelectItem value = {null}>All tags</SelectItem>
+                                {tagOptions.map((item) => (
+                                    <SelectItem key = {item.value} value = {item.value}>
+                                        {item.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                )}
+    
+                <Select 
+                    items = {[{label: "Sort by", value: null}, ...sortOptions]}
+                    value = {sortOption ?? null}
+                    onValueChange={(value) => setSortOption(value as string | null)}
                 >
                     <SelectTrigger className = "w-full max-w-48">
-                        <SelectValue placeholder = "Select a Tag"/>
+                        <SelectValue></SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectLabel>Tags</SelectLabel>
-                            {/* value null clears the filter */}
-                            <SelectItem value = {null}>All tags</SelectItem>
-                            {tagOptions.map((item) => (
+                            <SelectLabel>Sort By</SelectLabel>
+                            <SelectItem value = {null}>None</SelectItem>
+                            {sortOptions.map((item) => (
                                 <SelectItem key = {item.value} value = {item.value}>
                                     {item.label}
                                 </SelectItem>
@@ -112,7 +158,8 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
                         </SelectGroup>
                     </SelectContent>
                 </Select>
-            )}
+            </div>
+
             {recipes.length === 0 ? (
                 <div className = "flex justify-center">
                     <p>{emptyText}</p>
@@ -121,7 +168,7 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
             : (
                 <RecipeList recipes = {recipes} />
             )}
-            <RecipePagination page = {page} totalPages = {data.totalPages} onPageChange = {setPage} />
+            <RecipePagination page = {page} totalPages = {data.totalPages} onPageChange = {setPage}/>
         </div>
     );
 }

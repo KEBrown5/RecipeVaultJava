@@ -17,7 +17,7 @@ interface RecipePaginationProps {
 
 export default function RecipePagination({ page, totalPages, onPageChange }: RecipePaginationProps) {
     // Nothing to page through
-    if (totalPages <= 1) {
+    if (totalPages < 1) {
         return null;
     }
 

@@ -24,6 +24,7 @@ export interface RecipeFilters {
     page?: number;
     size?: number;
     tagId?: string; // only used by the user's own lists (private, drafts); tags are per user
+    sort?: string; // Spring sort string, e.g. "createdAt,desc"
 }
 
 export interface Tag {
