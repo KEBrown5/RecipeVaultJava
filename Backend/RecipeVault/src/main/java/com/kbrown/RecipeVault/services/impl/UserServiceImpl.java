@@ -118,7 +118,7 @@ public class UserServiceImpl implements UserService {
             throw new UpdatePasswordException("Passwords do not match");
         }
 
-        User user = userRepository.findById(id).orElseThrow(() -> new Error("User not found with ID: " + id.toString()));
+        User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(String.format("User not found with ID: %s", id)));
 
         String password = passwordEncoder.encode(request.getPassword());
         user.setPassword(password);
@@ -129,7 +129,16 @@ public class UserServiceImpl implements UserService {
     // Takes in a request with updated user info and the id of the user to be updated (from their login token)
     @Override
     public User updateUser(UpdateUserRequest request, UUID userId) {
-        User user = userRepository.findById(userId).orElseThrow(() -> new Error("User not found with ID: " + userId.toString()));
+        User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(String.format("User not found with ID: %s", userId)));
+
+        // Keeping your own email is fine; taking someone else's is not
+        boolean emailTaken = userRepository.findByEmail(request.getEmail())
+            .filter(existing -> !existing.getId().equals(userId))
+            .isPresent();
+
+        if (emailTaken) {
+            throw new UserException("Email already registered");
+        }
 
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());

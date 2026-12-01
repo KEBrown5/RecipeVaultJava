@@ -51,7 +51,9 @@ public class LocalImageStorageService implements ImageStorageService {
             throw new ImageStorageException("Image file is empty");
         }
 
-        String extension = ALLOWED_TYPES.get(image.getContentType());
+        // Map.of() throws on a null key, so a missing content type is checked first
+        String contentType = image.getContentType();
+        String extension = contentType == null ? null : ALLOWED_TYPES.get(contentType);
 
         if (extension == null) {
             throw new ImageStorageException("Image must be a JPEG, PNG, WebP, or GIF");

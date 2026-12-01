@@ -11,16 +11,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
-import com.kbrown.RecipeVault.config.JpaConfiguration;
 import com.kbrown.RecipeVault.domain.CreateRecipeIngredientRequest;
 import com.kbrown.RecipeVault.domain.CreateRecipeRequest;
 import com.kbrown.RecipeVault.domain.CreateStepRequest;
@@ -32,48 +23,9 @@ import com.kbrown.RecipeVault.domain.entities.RecipeIngredient;
 import com.kbrown.RecipeVault.domain.entities.Step;
 import com.kbrown.RecipeVault.domain.entities.Tag;
 import com.kbrown.RecipeVault.domain.entities.User;
-import com.kbrown.RecipeVault.repositories.IngredientRepository;
-import com.kbrown.RecipeVault.repositories.RecipeIngredientRepository;
-import com.kbrown.RecipeVault.repositories.RecipeRepository;
-import com.kbrown.RecipeVault.repositories.StepRepository;
-import com.kbrown.RecipeVault.repositories.TagRepository;
-import com.kbrown.RecipeVault.repositories.UserRepository;
-import com.kbrown.RecipeVault.services.RecipeService;
-import com.kbrown.RecipeVault.services.TagService;
-import com.kbrown.RecipeVault.services.impl.IngredientServiceImpl;
-import com.kbrown.RecipeVault.services.impl.RecipeServiceImpl;
-import com.kbrown.RecipeVault.services.impl.TagServiceImpl;
-import com.kbrown.RecipeVault.services.impl.UserServiceImpl;
 
-import jakarta.persistence.EntityManager;
-
-@DataJpaTest (properties = "spring.jpa.hibernate.ddl-auto=create-drop")
-@AutoConfigureTestDatabase (replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import ({PostgresTestcontainersConfig.class, JpaConfiguration.class, RecipeServiceImpl.class, 
-    IngredientServiceImpl.class, TagServiceImpl.class, UserServiceImpl.class,
-    RecipeIntegrationTest.TestBeans.class
-})
-class RecipeIntegrationTest {
-
-    @Autowired RecipeService recipeService;
-    @Autowired TagService tagService;
-
-    @Autowired RecipeRepository recipeRepository;
-    @Autowired UserRepository userRepository;
-    @Autowired StepRepository stepRepository;
-    @Autowired IngredientRepository ingredientRepository;
-    @Autowired RecipeIngredientRepository recipeIngredientRepository;
-    @Autowired TagRepository tagRepository;
-
-    @Autowired EntityManager em;
-
-    @TestConfiguration
-    static class TestBeans {
-        @Bean
-        PasswordEncoder passwordEncoder() {
-            return PasswordEncoderFactories.createDelegatingPasswordEncoder();
-        }
-    }
+// Uses the shared container/context setup from AbstractIntegrationTest
+class RecipeIntegrationTest extends AbstractIntegrationTest {
 
     // Test the CreateRecipe Service
     @Test 
