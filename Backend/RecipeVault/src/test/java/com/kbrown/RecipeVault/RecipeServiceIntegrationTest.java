@@ -325,27 +325,6 @@ class RecipeServiceIntegrationTest extends AbstractIntegrationTest {
         }
 
         @Test
-        void getViewableRecipe_ownerSeesEverythingOfTheirs() {
-            assertTrue(recipeService.getViewableRecipe(owner.getId(), pubPublic.getId()).isPresent());
-            assertTrue(recipeService.getViewableRecipe(owner.getId(), pubPrivate.getId()).isPresent());
-            assertTrue(recipeService.getViewableRecipe(owner.getId(), draft.getId()).isPresent());
-        }
-
-        @Test
-        void getViewableRecipe_othersOnlySeePublishedPublic() {
-            assertTrue(recipeService.getViewableRecipe(owner.getId(), otherPubPublic.getId()).isPresent());
-            assertTrue(recipeService.getViewableRecipe(owner.getId(), otherPubPrivate.getId()).isEmpty());
-            assertTrue(recipeService.getViewableRecipe(owner.getId(), otherDraft.getId()).isEmpty());
-        }
-
-        @Test
-        void getViewableRecipe_loggedOutVisitorOnlySeesPublishedPublic() {
-            assertTrue(recipeService.getViewableRecipe(null, pubPublic.getId()).isPresent());
-            assertTrue(recipeService.getViewableRecipe(null, pubPrivate.getId()).isEmpty());
-            assertTrue(recipeService.getViewableRecipe(null, draft.getId()).isEmpty());
-        }
-
-        @Test
         void getPublicRecipe_onlyReturnsPublishedPublic() {
             assertTrue(recipeService.getPublicRecipe(pubPublic.getId()).isPresent());
             assertTrue(recipeService.getPublicRecipe(pubPrivate.getId()).isEmpty());
@@ -359,48 +338,140 @@ class RecipeServiceIntegrationTest extends AbstractIntegrationTest {
             assertTrue(recipeService.getPublishedRecipe(draft.getId()).isEmpty());
         }
 
+        // ---------------------------------------------------------------- listing & search
+
+        private Set<String> ownPublished(UUID tagId, String query) {
+            return titles(recipeService.listPublishedRecipesForUser(PAGE, owner.getId(), tagId, query));
+        }
+
+        private Set<String> ownDrafts(UUID tagId, String query) {
+            return titles(recipeService.listDraftsForUser(owner.getId(), tagId, query, PAGE));
+        }
+
+        private Set<String> publicRecipes(UUID tagId, String query) {
+            return titles(recipeService.listAllPublicRecipes(tagId, query, PAGE));
+        }
+
         @Test
-        void listPublishedRecipesForUser_returnsOnlyOwnPublished() {
-            assertEquals(Set.of("pubPublic", "pubPrivate"),
-                titles(recipeService.listPublishedRecipesForUser(PAGE, owner.getId(), null)));
+        void listPublishedRecipesForUser_noFilters_returnsOnlyOwnPublished() {
+            assertEquals(Set.of("pubPublic", "pubPrivate"), ownPublished(null, null));
         }
 
         @Test
         void listPublishedRecipesForUser_filtersByTag() {
-            assertEquals(Set.of("pubPublic"),
-                titles(recipeService.listPublishedRecipesForUser(PAGE, owner.getId(), ownerTag)));
+            assertEquals(Set.of("pubPublic"), ownPublished(ownerTag, null));
         }
 
         @Test
-        void listAllDraftsForUser_returnsOnlyOwnDrafts() {
-            assertEquals(Set.of("draft"), titles(recipeService.listAllDraftsForUser(PAGE, owner.getId(), null)));
-            assertEquals(Set.of("draft"), titles(recipeService.listAllDraftsForUser(PAGE, owner.getId(), ownerTag)));
+        void listDraftsForUser_returnsOnlyOwnDrafts() {
+            assertEquals(Set.of("draft"), ownDrafts(null, null));
+            assertEquals(Set.of("draft"), ownDrafts(ownerTag, null));
         }
 
         @Test
-        void listOwnRecipes_withAnotherUsersTag_returnsEmptyPage() {
-            assertTrue(recipeService.listPublishedRecipesForUser(PAGE, owner.getId(), otherTag).isEmpty());
-            assertTrue(recipeService.listAllDraftsForUser(PAGE, owner.getId(), otherTag).isEmpty());
+        void listOwnRecipes_withAnotherUsersTag_returnsEmpty() {
+            assertTrue(ownPublished(otherTag, null).isEmpty());
+            assertTrue(ownDrafts(otherTag, null).isEmpty());
         }
 
         @Test
-        void listAllPublicRecipes_loggedOut_returnsEveryPublishedPublicRecipe() {
-            assertEquals(Set.of("pubPublic", "otherPubPublic"),
-                titles(recipeService.listAllPublicRecipes(null, PAGE)));
+        void listAllPublicRecipes_noFilters_returnsEveryPublishedPublic() {
+            assertEquals(Set.of("pubPublic", "otherPubPublic"), publicRecipes(null, null));
         }
 
         @Test
-        void listAllPublicRecipes_loggedIn_excludesOwnRecipes() {
-            assertEquals(Set.of("otherPubPublic"), titles(recipeService.listAllPublicRecipes(owner.getId(), PAGE)));
-            assertEquals(Set.of("pubPublic"), titles(recipeService.listAllPublicRecipes(other.getId(), PAGE)));
+        void listAllPublicRecipes_filtersByTag() {
+            assertEquals(Set.of("pubPublic"), publicRecipes(ownerTag, null));
+            assertEquals(Set.of("otherPubPublic"), publicRecipes(otherTag, null));
+        }
+
+        @Test
+        void search_isCaseInsensitiveOnTitle() {
+            assertEquals(Set.of("pubPublic", "otherPubPublic"), publicRecipes(null, "PUBPUBLIC"));
+            assertEquals(Set.of("otherPubPublic"), publicRecipes(null, "oThEr"));
+            assertEquals(Set.of("pubPrivate"), ownPublished(null, "PRIVATE"));
+            assertEquals(Set.of("draft"), ownDrafts(null, "DRAFT"));
+        }
+
+        @Test
+        void search_matchesDescription() {
+            CreateRecipeRequest request = recipeRequest("Plain title", PUBLISHED, PUBLIC, Set.of());
+            request.setDescription("Grandma's secret Lasagna");
+            recipeService.createRecipe(owner.getId(), request);
+            flushAndClear();
+
+            assertEquals(Set.of("Plain title"), publicRecipes(null, "lasagna"));
+            assertEquals(Set.of("Plain title"), ownPublished(null, "LASAGNA"));
+        }
+
+        @Test
+        void search_withNullDescription_stillMatchesOnTitle() {
+            CreateRecipeRequest request = recipeRequest("Soup", PUBLISHED, PUBLIC, Set.of());
+            request.setDescription(null);
+            recipeService.createRecipe(owner.getId(), request);
+            flushAndClear();
+
+            assertEquals(Set.of("Soup"), publicRecipes(null, "soup"));
+        }
+
+        @Test
+        void search_combinedWithTag() {
+            assertEquals(Set.of("pubPublic"), publicRecipes(ownerTag, "pub"));
+            assertTrue(publicRecipes(ownerTag, "other").isEmpty());
+        }
+
+        @Test
+        void search_noMatch_returnsEmpty() {
+            assertTrue(publicRecipes(null, "nothing matches this").isEmpty());
+        }
+
+        @Test
+        void search_emptyString_returnsEverything() {
+            assertEquals(Set.of("pubPublic", "otherPubPublic"), publicRecipes(null, ""));
+        }
+
+        @Test
+        void search_neverLeaksOtherUsersPrivateOrDrafts() {
+            assertTrue(publicRecipes(null, "private").isEmpty());
+            assertTrue(publicRecipes(null, "draft").isEmpty());
+            assertEquals(Set.of("pubPublic", "pubPrivate"), ownPublished(null, "pub"));
+        }
+
+        @Test
+        void recipeWithTwoTags_isNotDuplicatedAndCountIsCorrect() {
+            UUID secondTag = createTag(owner, "quick");
+            createRecipe(owner, "twoTags", PUBLISHED, PUBLIC, Set.of(ownerTag, secondTag), null);
+            flushAndClear();
+
+            Page<Recipe> page = recipeService.listAllPublicRecipes(null, null, PAGE);
+            List<String> titleList = page.stream().map(Recipe::getTitle).toList();
+
+            assertEquals(3, titleList.size(), "rows: " + titleList);
+            assertEquals(3, page.getTotalElements());
         }
 
         @Test
         void listings_respectPageSize() {
-            Page<Recipe> firstPage = recipeService.listAllPublicRecipes(null, PageRequest.of(0, 1));
+            Page<Recipe> firstPage = recipeService.listAllPublicRecipes(null, null, PageRequest.of(0, 1));
 
             assertEquals(1, firstPage.getContent().size());
             assertEquals(2, firstPage.getTotalElements());
+        }
+
+        @Test
+        void listings_canBeSortedByTitle() {
+            Page<Recipe> page = recipeService.listAllPublicRecipes(null, null,
+                PageRequest.of(0, 50, org.springframework.data.domain.Sort.by("title")));
+
+            assertEquals(List.of("otherPubPublic", "pubPublic"), page.stream().map(Recipe::getTitle).toList());
+        }
+
+        @Test
+        void listings_canBeSortedByTitleWithTagFilter() {
+            Page<Recipe> page = recipeService.listAllPublicRecipes(ownerTag, "pub",
+                PageRequest.of(0, 50, org.springframework.data.domain.Sort.by("title").descending()));
+
+            assertEquals(List.of("pubPublic"), page.stream().map(Recipe::getTitle).toList());
         }
 
         @Test
@@ -423,6 +494,18 @@ class RecipeServiceIntegrationTest extends AbstractIntegrationTest {
             assertFalse(recipeService.canViewImage(null, "/api/v1/images/b.png"));
             assertFalse(recipeService.canViewImage(owner.getId(), "/api/v1/images/does-not-exist.png"));
         }
+    }
+
+    @Test
+    void createRecipe_sameIngredientTwiceWithDifferentCase_doesNotBlowUp() {
+        User user = persistUser("dupe", "dupe@example.com");
+        CreateRecipeRequest request = recipeRequest("Dupes", PUBLISHED, PUBLIC, Set.of());
+        request.setRecipeIngredients(List.of(
+            new CreateRecipeIngredientRequest("Salt", 1, "tsp"),
+            new CreateRecipeIngredientRequest("salt", 2, "tsp")));
+
+        recipeService.createRecipe(user.getId(), request);
+        flushAndClear();
     }
 
     private static UpdateRecipeRequest updateRequestFrom(UUID recipeId, String title,

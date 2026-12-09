@@ -21,6 +21,7 @@ interface RecipeListPageProps {
 
 export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps) {
     const [searchParams, setSearchParams] = useSearchParams();
+    const [query, setQuery] = useState<string>("");
 
     // Tags belong to one user, so tag filtering is only offered on the user's own lists.
     // The public page skips fetching tags, since logged-out visitors have none
@@ -34,7 +35,7 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
     const sortOptions: TagOption[] = [
         {label: "Newest", value: "createdAt,desc"},
         {label: "Oldest", value: "createdAt,asc"},
-        {label: "TitleDesc", value: "Title,desc"}
+        {label: "TitleDesc", value: "title,desc"}
     ];
 
     // Tag option is used here just because its fields match what we need, not because its a tag object
@@ -48,7 +49,7 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
     // The selected tag also lives in the URL (?tag=<id>); a stray tag on the public page is ignored
     const tagId = canFilterByTag ? searchParams.get("tag") ?? undefined : undefined;
 
-    const {data, isPending, isError, error} = useRecipes({ scope, page, tagId, sort: sortOption?.value ?? undefined });
+    const {data, isPending, isError, error} = useRecipes({ scope, page, tagId, sort: sortOption?.value ?? undefined, query });
 
     const setPage = (newPage: number, replace = false) => {
         setSearchParams(prev => {
@@ -109,7 +110,12 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
         return <p>Error: {error.message}</p>
     }
 
-    const recipes = data.content;
+    // Filter the recipes by the search term, if any
+    let recipes = data?.content ?? [];
+
+    if (query) {
+        recipes = data.content.filter(recipe => recipe.title.toLowerCase().includes(query.toLowerCase()) || recipe.description.toLowerCase().includes(query.toLowerCase()));
+    }
 
     return (
         <div className = "flex flex-col p-3 md:p-5">
@@ -158,6 +164,9 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
                         </SelectGroup>
                     </SelectContent>
                 </Select>
+                <div className = "mx-2">
+                    <input type = "text" placeholder = "Search..." onChange = {(e) => setSearchTerm(e.target.value)}></input>
+                </div>
             </div>
 
             {recipes.length === 0 ? (
