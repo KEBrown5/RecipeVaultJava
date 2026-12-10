@@ -23,7 +23,7 @@ public class UpdateRecipeRequestDto {
 
     public UpdateRecipeRequestDto(
             @NotBlank(message = "Recipe needs a title") @Length(max = 50, message = "Title cannot exceed 50 characters") String title,
-            @Length(max = 250, message = "Description cannot exceed 250 characters") String description,
+            @Length(max = 1000, message = "Description cannot exceed 1000 characters") String description,
             @Positive int servings, @Positive int prepTime, @Positive int cookTime,
             @NotNull(message = "Recipe draft status cannot be null") DraftStatusEnum status,
             @NotNull(message = "Recipe publicity status cannot be null") PublicityStatusEnum publicity,
@@ -46,7 +46,7 @@ public class UpdateRecipeRequestDto {
     @Length(max = 50, message = "Title cannot exceed 50 characters")
     private String title;
 
-    @Length(max = 250, message = "Description cannot exceed 250 characters")
+    @Length(max = 1000, message = "Description cannot exceed 1000 characters")
     private String description;
 
     @Positive 

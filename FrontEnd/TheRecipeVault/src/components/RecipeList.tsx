@@ -1,4 +1,4 @@
-import type { Recipe, Tag } from "@/domain/domain";
+import type { Recipe, RecipeScope, Tag } from "@/domain/domain";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
 import RecipeImage from "./RecipeImage";
@@ -11,6 +11,8 @@ import RecipeImage from "./RecipeImage";
 // Loading, error and empty states are handled by the parent before rendering this
 interface RecipeListProps {
     recipes: Recipe[];
+    // Decides which detail route a card opens: public recipes use the public endpoint, the rest the private one
+    scope: RecipeScope;
 }
 
 export default function RecipeList(props: RecipeListProps) {
@@ -25,7 +27,7 @@ export default function RecipeList(props: RecipeListProps) {
     }
 
     const navToRecipe = (recipeId: string) => {
-        navigate(`/recipes/${recipeId}`);
+        navigate(props.scope === "public" ? `/public/recipes/${recipeId}` : `/recipes/${recipeId}`);
     }
 
     return (

@@ -6,11 +6,16 @@ import { useDeleteRecipe, useRecipe, useUpdateRecipe } from "@/hooks/useRecipes"
 import { useNavigate, useParams } from "react-router"
 
 // Page for viewing individual recipes
-export default function RecipePage() {
+interface RecipePageProps {
+    // Set by the route: /public/recipes/:id is public, /recipes/:id is private (includes drafts)
+    scope: "public" | "private";
+}
+
+export default function RecipePage({ scope }: RecipePageProps) {
     const {id} = useParams<{id: string}>();
     const navigate = useNavigate();
     const auth = useAuth();
-    const {data, isPending, isError, error} = useRecipe(id);
+    const {data, isPending, isError, error} = useRecipe(id, scope);
     const deleteRecipe = useDeleteRecipe();
 
     const handleDelete = () => {

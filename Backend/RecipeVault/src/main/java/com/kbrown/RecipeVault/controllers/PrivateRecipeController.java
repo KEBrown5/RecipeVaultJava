@@ -3,7 +3,6 @@ package com.kbrown.RecipeVault.controllers;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.MediaType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
 
@@ -27,29 +27,26 @@ import com.kbrown.RecipeVault.domain.dtos.recipeDtos.CreateRecipeResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.recipeDtos.RecipeDto;
 import com.kbrown.RecipeVault.domain.dtos.recipeDtos.UpdateRecipeRequestDto;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
-import com.kbrown.RecipeVault.domain.entities.User;
 import com.kbrown.RecipeVault.exceptions.RecipeNotFoundException;
 import com.kbrown.RecipeVault.mappers.RecipeMapper;
 import com.kbrown.RecipeVault.services.ImageStorageService;
 import com.kbrown.RecipeVault.services.RecipeService;
-import com.kbrown.RecipeVault.services.UserService;
 
 import jakarta.validation.Valid;
 
-@CrossOrigin 
-@RestController 
+// Private controller for recipes that require auth such as creation, deletion, etc...
+// Requires userId as request attribute, which is set by the authentication filter
+@RestController
+@CrossOrigin
 @RequestMapping (path = "/api/v1/recipes")
-public class RecipeController {
+public class PrivateRecipeController {
     private final RecipeService recipeService;
     private final RecipeMapper recipeMapper;
-    private final UserService userService;
     private final ImageStorageService imageStorageService;
 
-    public RecipeController(RecipeService recipeService, RecipeMapper recipeMapper, UserService userService,
-            ImageStorageService imageStorageService) {
-        this.recipeMapper = recipeMapper;
+    public PrivateRecipeController(RecipeService recipeService, RecipeMapper recipeMapper, ImageStorageService imageStorageService) {
         this.recipeService = recipeService;
-        this.userService = userService;
+        this.recipeMapper = recipeMapper;
         this.imageStorageService = imageStorageService;
     }
 
@@ -83,7 +80,7 @@ public class RecipeController {
     // Update the given recipe for the currently authenticated user.
     // Multipart like create: a "recipe" part holding the JSON, and an optional "image" part.
     // Without an image the recipe keeps its current one; with one, the old file is replaced
-    @PutMapping(path = "/update/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<RecipeDto> updateRecipe(
             @PathVariable UUID id,
             @RequestAttribute UUID userId,
@@ -118,45 +115,61 @@ public class RecipeController {
         return ResponseEntity.ok(recipeMapper.toRecipeDto(updatedRecipe));
     }
 
-    // Delete the given recipe for the currently authenticated user
-    @DeleteMapping(path = "/delete/{id}")
-    public ResponseEntity<Void> deleteRecipe(@PathVariable UUID id, @RequestAttribute UUID userId) {
+    // Delete the given recipe for the currently authenticated user, along with its image file
+    @DeleteMapping(path = "/{id}")
+    public ResponseEntity<Void> deleteRecipe(
+            @PathVariable UUID id,
+            @RequestAttribute UUID userId)
+        {
+        // Remember the image before the recipe is gone. Null if the recipe has no image.
+        // If the recipe isn't the user's, deleteRecipeForUser 404s and no file is touched
+        String imageUrl = recipeService.getRecipeForUser(userId, id)
+            .map(Recipe::getImageUrl)
+            .orElse(null);
+
         recipeService.deleteRecipeForUser(userId, id);
+
+        // Only delete the file after the recipe has been deleted
+        imageStorageService.deleteByUrl(imageUrl);
+
         return ResponseEntity.noContent().build();
-    }
-
-    // Retrieve all published recipes for the current user
-    @GetMapping 
-    public ResponseEntity<Page<RecipeDto>> getRecipes(@RequestAttribute UUID userId,
-            @RequestParam(required = false) UUID tagId, Pageable pageable) {
-        Page<Recipe> recipes = recipeService.listPublishedRecipesForUser(pageable, userId, tagId);
-
-        return ResponseEntity.ok(recipes.map(recipeMapper::toRecipeDto));
-    }
-
-    // Retrieve a specific recipe: one of the current user's own, or any published public recipe.
-    // userId is absent for logged-out visitors, who can only see published public recipes
-    @GetMapping(path = "/{id}")
-    public ResponseEntity<RecipeDto> getRecipe(@PathVariable UUID id, @RequestAttribute(required = false) UUID userId) {
-        return recipeService.getViewableRecipe(userId, id).map(recipeMapper::toRecipeDto)
-            .map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     // Return all recipes with a draft status for a given user
     @GetMapping(path = "/drafts")
-    public ResponseEntity<Page<RecipeDto>> getDrafts(@RequestAttribute UUID userId,
-            @RequestParam(required = false) UUID tagId, Pageable pageable) {
-        Page<Recipe> recipes = recipeService.listAllDraftsForUser(pageable, userId, tagId);
+    public ResponseEntity<Page<RecipeDto>> getDrafts(
+            @RequestAttribute UUID userId,
+            @RequestParam(required = false) UUID tagId, 
+            @RequestParam(required = false) String search,
+            Pageable pageable) 
+        {
+        Page<Recipe> recipes = recipeService.listDraftsForUser(userId, tagId, search, pageable);
 
         return ResponseEntity.ok(recipes.map(recipeMapper::toRecipeDto));
     }
 
-    // Retrieve published public recipes from other users.
-    // userId is absent for logged-out visitors, who see every published public recipe
-    @GetMapping(path = "/public")
-    public ResponseEntity<Page<RecipeDto>> getPublicRecipes(@RequestAttribute(required = false) UUID userId, Pageable pageable) {
-        Page<Recipe> recipes = recipeService.listAllPublicRecipes(userId, pageable);
+    // Retrieve all published recipes for the current user
+    @GetMapping 
+    public ResponseEntity<Page<RecipeDto>> getPublishedRecipes(
+            @RequestAttribute UUID userId,
+            @RequestParam(required = false) UUID tagId, 
+            @RequestParam(required = false) String search, 
+            Pageable pageable) 
+        {
+        Page<Recipe> recipes = recipeService.listPublishedRecipesForUser(pageable, userId, tagId, search);
 
         return ResponseEntity.ok(recipes.map(recipeMapper::toRecipeDto));
+    }
+
+    // Retrieve a specific recipe
+    @GetMapping(path = "/{id}")
+    public ResponseEntity<RecipeDto> getRecipe(
+            @PathVariable UUID id, 
+            @RequestAttribute UUID userId) 
+        {
+        // return recipeService.getViewableRecipe(userId, id).map(recipeMapper::toRecipeDto)
+        //     .map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+        return recipeService.getRecipeForUser(userId, id).map(recipeMapper::toRecipeDto)
+            .map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 }

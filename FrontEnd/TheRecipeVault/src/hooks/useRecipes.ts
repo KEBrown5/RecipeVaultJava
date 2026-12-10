@@ -13,7 +13,9 @@ export const recipeKeys = {
     all: ["recipes"] as const,
     lists: () => [...recipeKeys.all, "list"] as const,
     list: (filters: RecipeFilters) => [...recipeKeys.lists(), filters] as const,
-    detail: (id: string) => [...recipeKeys.all, "detail", id] as const,
+    detail: (id: string, scope?: "public" | "private") => scope ? 
+    [...recipeKeys.all, "detail", id, scope] as const :
+    [...recipeKeys.all, "detail", id] as const,
 };
 
 export function useRecipes(filters: RecipeFilters) {
@@ -25,8 +27,8 @@ export function useRecipes(filters: RecipeFilters) {
 }
 
 // Only fetches when an id is given, so the create page can call it with no id
-export function useRecipe(id?: string) {
-    return useQuery({queryKey: recipeKeys.detail(id ?? ""), queryFn: () => getRecipe(id!), enabled: !!id});
+export function useRecipe(id: string | undefined, scope: "public" | "private") {
+    return useQuery({queryKey: recipeKeys.detail(id ?? "", scope), queryFn: () => getRecipe(id!, scope), enabled: !!id});
 }
 
 export function useCreateRecipe() {

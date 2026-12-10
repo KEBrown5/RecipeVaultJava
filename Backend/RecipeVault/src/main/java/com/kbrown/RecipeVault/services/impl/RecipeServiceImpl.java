@@ -43,6 +43,7 @@ import jakarta.transaction.Transactional;
 // and then register it to the application context. Once registered as a bean, it can
 // be injected into other layers
 
+// Service layer that handles both private and public recipe functions
 @Service 
 public class RecipeServiceImpl implements RecipeService {
     private final RecipeRepository recipeRepository;
@@ -67,6 +68,8 @@ public class RecipeServiceImpl implements RecipeService {
     private static PublicityStatusEnum resolvePublicity(DraftStatusEnum status, PublicityStatusEnum requested) {
         return status == DraftStatusEnum.DRAFT ? PublicityStatusEnum.PRIVATE : requested;
     }
+
+    /// Private recipe methods
 
     @Override
     @Transactional
@@ -122,10 +125,12 @@ public class RecipeServiceImpl implements RecipeService {
         existingRecipe.setServings(recipe.getServings());
         existingRecipe.setPrepTime(recipe.getPrepTime());
         existingRecipe.setCookTime(recipe.getCookTime());
+
         // imageUrl is only set when a new image was uploaded; otherwise keep the current one
         if (recipe.getImageUrl() != null) {
             existingRecipe.setImageUrl(recipe.getImageUrl());
         }
+
         existingRecipe.setStatus(recipe.getStatus());
         existingRecipe.setPublicity(resolvePublicity(recipe.getStatus(), recipe.getPublicity()));
         existingRecipe.setTags(tagService.getTagsForUserByIds(userId, recipe.getTagIds()));
@@ -161,13 +166,26 @@ public class RecipeServiceImpl implements RecipeService {
     @Override
     @Transactional 
     public void deleteRecipeForUser(UUID userId, UUID recipeId) {
-        getRecipeForUser(userId, recipeId).ifPresent(recipeRepository::delete);
+        // Missing and "belongs to another user" both 404, matching update
+        Recipe recipe = getRecipeForUser(userId, recipeId)
+            .orElseThrow(() -> new RecipeNotFoundException(String.format("Recipe with ID '%s' not found", recipeId)));
+
+        recipeRepository.delete(recipe);
     }
 
-    // May be useful for other users to find recipes published by an author
+    // List all of a user's recipes where the status is DRAFT.
     @Override
-    public Optional<Recipe> getPublishedRecipe(UUID recipeId) {
-        return recipeRepository.findByIdAndStatus(recipeId, DraftStatusEnum.PUBLISHED);
+    public Page<Recipe> listDraftsForUser(UUID userId, UUID tagId, String query, Pageable pageable) {
+        return recipeRepository.findByPublisherIdAndStatusAndTagsIdAndQuery(userId, DraftStatusEnum.DRAFT, tagId, query, pageable);
+
+        // return listRecipesForUserByStatus(DraftStatusEnum.DRAFT, userId, tagId, null, pageable);
+    }
+
+    @Override
+    public Page<Recipe> listPublishedRecipesForUser(Pageable pageable, UUID userId, UUID tagId, String query) {
+        return recipeRepository.findByPublisherIdAndStatusAndTagsIdAndQuery(userId, DraftStatusEnum.PUBLISHED, tagId, query, pageable);
+
+        // return listRecipesForUserByStatus(DraftStatusEnum.PUBLISHED, userId, tagId, query, pageable);
     }
 
     // Get a recipe for the current user
@@ -176,18 +194,33 @@ public class RecipeServiceImpl implements RecipeService {
         return recipeRepository.findByPublisherIdAndId(userId, recipeId);
     }
 
+    // End of private recipe methods
+
+    // Start of public recipe methods  
+    @Override
+    public Page<Recipe> listAllPublicRecipes(UUID tagId, String search, Pageable pageable) {
+        return recipeRepository.findByStatusAndPublicityAndTagsIdAndQuery(DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC, tagId, search, pageable);
+    }
+
+    // TODO
+    @Override
+    public Optional<Recipe> getPublishedRecipe(UUID recipeId) {
+        return recipeRepository.findByIdAndStatus(recipeId, DraftStatusEnum.PUBLISHED);
+    }
+
     // Get a recipe the current user is allowed to view: any of their own recipes,
     // or another user's recipe that is both published and public.
     // Edits and deletes still go through getRecipeForUser, so only the owner can change it.
     // userId is null for logged-out visitors, so they skip straight to the public lookup
-    @Override
-    public Optional<Recipe> getViewableRecipe(UUID userId, UUID recipeId) {
-        Optional<Recipe> ownRecipe = userId == null ? Optional.empty() : getRecipeForUser(userId, recipeId);
+    // @Override
+    // public Optional<Recipe> getViewableRecipe(UUID userId, UUID recipeId) {
+    //     Optional<Recipe> ownRecipe = userId == null ? Optional.empty() : getRecipeForUser(userId, recipeId);
 
-        return ownRecipe
-            .or(() -> recipeRepository.findByIdAndStatusAndPublicity(recipeId, DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC));
-    }
+    //     return ownRecipe
+    //         .or(() -> recipeRepository.findByIdAndStatusAndPublicity(recipeId, DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC));
+    // }
 
+    // TODO - Update image handling/functionality
     // Mirrors getViewableRecipe: owners can see any of their images, everyone else
     // only images of published public recipes. Images with no recipe are never viewable
     @Override
@@ -199,39 +232,8 @@ public class RecipeServiceImpl implements RecipeService {
         return recipeRepository.existsByImageUrlAndStatusAndPublicity(imageUrl, DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC);
     }
 
-    // List all published recipes for the current user
-    @Override 
-    public Page<Recipe> listPublishedRecipesForUser(Pageable pageable, UUID userId, UUID tagId) {
-        return listOwnRecipesByStatus(DraftStatusEnum.PUBLISHED, userId, tagId, pageable);
-    }
-
     @Override
     public Optional<Recipe> getPublicRecipe(UUID recipeId) {
         return recipeRepository.findByIdAndStatusAndPublicity(recipeId, DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC);
     }
-
-    @Override
-    public Page<Recipe> listAllDraftsForUser(Pageable pageable, UUID userId, UUID tagId) {
-        return listOwnRecipesByStatus(DraftStatusEnum.DRAFT, userId, tagId, pageable);
-    }
-
-    // The user's own recipes with the given status, narrowed to one tag when tagId is set.
-    // Recipes are matched on publisher too, so another user's tag id just returns an empty page
-    private Page<Recipe> listOwnRecipesByStatus(DraftStatusEnum status, UUID userId, UUID tagId, Pageable pageable) {
-        if (tagId == null) {
-            return recipeRepository.findByStatusAndPublisherId(status, userId, pageable);
-        }
-
-        return recipeRepository.findByStatusAndPublisherIdAndTagsId(status, userId, tagId, pageable);
-    }
-
-    @Override
-    public Page<Recipe> listAllPublicRecipes(UUID userId, Pageable pageable) {
-        if (userId == null) {
-            return recipeRepository.findByStatusAndPublicity(DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC, pageable);
-        }
-
-        return recipeRepository.findByStatusAndPublicityAndPublisherIdNot(
-            DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC, userId, pageable);
-    } 
 }
