@@ -97,20 +97,6 @@ export const getRecipes = async ({scope, page = 0, size = 10, tagId, sort, searc
     return await apiFetch(`${base}${listPath}?${params}`);
 }
 
-// Theoretically, I shouldn't need draft as a scope as drafts are hardcoded private
-// Therefore, it should be between public and private recipe. 
-
-// Possible:
-// Have one endpoint for fetching a recipe by id
-// If the recipe publicity is private, check if the provided auth token matches the userId
-// If no token was sent or it doesn't match, return a 404?
-// - This would allow requests through the filter regardless of who is making it,
-// - which in theory shouldn't be an issue as ownership is checked at service level as well,
-// - but may not be best practice
-
-// Alternatively, maintain 2 getRecipe endpoints, one for private recipes that are protected in the filter
-// and one for public recipes, which allow all requests through to view
-
 export const getRecipe = async (id: string, scope: RecipeScope): Promise<Recipe> => {
     const { base } = recipeEndpoints[scope];
     return await apiFetch(`${base}/${id}`);
