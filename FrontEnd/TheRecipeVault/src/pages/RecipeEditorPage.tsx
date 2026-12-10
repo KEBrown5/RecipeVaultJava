@@ -1,6 +1,6 @@
 // Used for both creating a recipe and editing it.
 // /createRecipe has no id, so the form starts blank.
-// /recipes/:id/edit has an id, so the recipe is fetched and the form is filled with it.
+// /recipes/:id/edit has an id, so the recipe is fetched from the private endpoint and the form is filled with it.
 
 import { useNavigate, useParams } from "react-router";
 import type { RecipeStatus } from "@/domain/domain";
@@ -13,7 +13,7 @@ export default function RecipeEditorPage() {
     const isEditing = !!id;
     const navigate = useNavigate();
 
-    const { data: recipe, isPending, isError } = useRecipe(id);
+    const { data: recipe, isPending, isError } = useRecipe(id, "private");
     const createRecipe = useCreateRecipe();
     const updateRecipe = useUpdateRecipe();
 

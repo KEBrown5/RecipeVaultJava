@@ -24,7 +24,7 @@ import com.kbrown.RecipeVault.services.RecipeService;
 
 @CrossOrigin 
 @RestController 
-@RequestMapping (path = "/api/v1/recipes")
+@RequestMapping (path = "/api/v1/public/recipes")
 public class PublicRecipeController {
     private final RecipeService recipeService;
     private final RecipeMapper recipeMapper;

@@ -43,8 +43,6 @@ public interface RecipeRepository extends JpaRepository<Recipe, UUID> {
 
     boolean existsByImageUrlAndStatusAndPublicity(String imageUrl, DraftStatusEnum status, PublicityStatusEnum publicity);
 
-
-
     // The '%' is string literal char
     // Query is wrapped with CONCAT to make it fit with the LOWER function
     // Casting it as string ensures that when query is null, Postgres knows what

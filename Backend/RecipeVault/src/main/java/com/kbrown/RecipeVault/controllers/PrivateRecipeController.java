@@ -38,7 +38,7 @@ import jakarta.validation.Valid;
 // Requires userId as request attribute, which is set by the authentication filter
 @RestController
 @CrossOrigin
-@RequestMapping (path = "/api/v1/me/recipes")
+@RequestMapping (path = "/api/v1/recipes")
 public class PrivateRecipeController {
     private final RecipeService recipeService;
     private final RecipeMapper recipeMapper;
@@ -115,13 +115,22 @@ public class PrivateRecipeController {
         return ResponseEntity.ok(recipeMapper.toRecipeDto(updatedRecipe));
     }
 
-    // Delete the given recipe for the currently authenticated user
+    // Delete the given recipe for the currently authenticated user, along with its image file
     @DeleteMapping(path = "/{id}")
     public ResponseEntity<Void> deleteRecipe(
-            @PathVariable UUID id, 
-            @RequestAttribute UUID userId) 
+            @PathVariable UUID id,
+            @RequestAttribute UUID userId)
         {
+        // Remember the image before the recipe is gone. Null if the recipe has no image.
+        // If the recipe isn't the user's, deleteRecipeForUser 404s and no file is touched
+        String imageUrl = recipeService.getRecipeForUser(userId, id)
+            .map(Recipe::getImageUrl)
+            .orElse(null);
+
         recipeService.deleteRecipeForUser(userId, id);
+
+        // Only delete the file after the recipe has been deleted
+        imageStorageService.deleteByUrl(imageUrl);
 
         return ResponseEntity.noContent().build();
     }

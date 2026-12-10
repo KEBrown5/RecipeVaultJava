@@ -37,7 +37,7 @@ public interface RecipeService {
     // Start of public recipe methods - does not require userId
 
     // Gets published public recipes for display on the public page
-    Page<Recipe> listAllPublicRecipes(UUID tagId, String query, Pageable pageable);
+    Page<Recipe> listAllPublicRecipes(UUID tagId, String search, Pageable pageable);
 
     // Get a specified public recipe
     Optional<Recipe> getPublicRecipe(UUID recipeId);

@@ -1,7 +1,8 @@
 import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, RecipeFilters, RecipeScope, SpringBootPagination, Tag, UpdatePasswordRequest, UpdateRecipeRequest, UpdateRecipeResponse, UpdateUserRequest, UserLoginRequest } from "@/domain/domain";
-import { apiFetch } from "./apiFetch";
+import { apiFetch, type AuthMode } from "./apiFetch";
 
 const baseRecipeUrl = "http://localhost:8080/api/v1/recipes";
+const basePublicUrl = "http://localhost:8080/api/v1/public/recipes";
 const baseUserUrl = "http://localhost:8080/api/v1/users";
 const baseAuthUrl = "http://localhost:8080/api/v1/auth";
 const baseIngredientUrl = "http://localhost:8080/api/v1/ingredients";
@@ -69,14 +70,17 @@ export const deleteAccount = async (): Promise<void> => {
     });
 }
 
-// Mapping between designated scope and the backend endpoints
-const scopePath: Record<RecipeScope, string> = {
-    private: "",
-    drafts: "/drafts",
-    public: "/public",
+// The one place each scope's endpoint and auth requirement is defined.
+// base: used for both the list and fetching by id
+// listPath: appended to base for the list endpoint
+// auth: public endpoints never send a token, the user's own endpoints require one
+const recipeEndpoints: Record<RecipeScope, { base: string; listPath: string; auth: AuthMode }> = {
+    public:  { base: basePublicUrl, listPath: "",        auth: false },
+    private: { base: baseRecipeUrl, listPath: "",        auth: true },
+    drafts:  { base: baseRecipeUrl, listPath: "/drafts", auth: true },
 };
 
-export const getRecipes = async ({scope, page = 0, size = 10, tagId, sort, query}: RecipeFilters): Promise<SpringBootPagination<Recipe>> => {
+export const getRecipes = async ({scope, page = 0, size = 10, tagId, sort, search}: RecipeFilters): Promise<SpringBootPagination<Recipe>> => {
     const params = new URLSearchParams({page: String(page), size: String(size)});
 
     // Tags belong to one user, so only their own lists can be filtered by one
@@ -88,25 +92,17 @@ export const getRecipes = async ({scope, page = 0, size = 10, tagId, sort, query
         params.set("sort", sort);
     }
 
-    if (query) {
-        params.set("query", query);
+    if (search) {
+        params.set("search", search);
     }
 
-    // The public list is open to logged-out visitors, but sends the token when there is one
-    // so the backend can leave out the user's own recipes; the user's own lists need a token
-    const response = await apiFetch(`${baseRecipeUrl}${scopePath[scope]}?${params}`, {
-        auth: scope === "public" ? "optional" : true,
-    });
-
-    return response;
+    const { base, listPath, auth } = recipeEndpoints[scope];
+    return await apiFetch(`${base}${listPath}?${params}`, { auth });
 }
 
-// Optional auth: logged-in users can see their own private recipes,
-// while logged-out visitors can still open published public ones
-export const getRecipe = async (id: string): Promise<Recipe> => {
-    const response = await apiFetch(baseRecipeUrl + `/${id}`, { auth: "optional" })
-
-    return response;
+export const getRecipe = async (id: string, scope: RecipeScope): Promise<Recipe> => {
+    const { base, auth } = recipeEndpoints[scope];
+    return await apiFetch(`${base}/${id}`, { auth });
 }
 
 // Builds the multipart body that create and update both expect:
@@ -134,7 +130,7 @@ export const createRecipe = async ({ recipe, image }: { recipe: CreateRecipeRequ
 
 // Without an image the recipe keeps its current one; with one, the backend replaces it
 export const updateRecipe = async ({ id, recipe, image }: { id: string; recipe: UpdateRecipeRequest; image?: File }): Promise<UpdateRecipeResponse> => {
-    const response = await apiFetch(baseRecipeUrl + `/update/${id}`, {
+    const response = await apiFetch(baseRecipeUrl + `/${id}`, {
         method: "PUT",
         body: toRecipeFormData(recipe, image),
     });
@@ -143,7 +139,7 @@ export const updateRecipe = async ({ id, recipe, image }: { id: string; recipe: 
 }
 
 export const deleteRecipe = async (id: string): Promise<void> => {
-    await apiFetch(baseRecipeUrl + `/delete/${id}`, {
+    await apiFetch(baseRecipeUrl + `/${id}`, {
         method: "DELETE",
     });
 }

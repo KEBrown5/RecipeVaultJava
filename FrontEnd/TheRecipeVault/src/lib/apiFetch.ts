@@ -2,11 +2,13 @@
 
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 
+// true (default): token required, throws if missing
+// "optional": sends the token if there is one, otherwise calls the endpoint logged out
+// false: never sends a token
+export type AuthMode = boolean | "optional";
+
 interface ApiFetchOptions extends RequestInit {
-    // true (default): token required, throws if missing
-    // "optional": sends the token if there is one, otherwise calls the endpoint logged out
-    // false: never sends a token
-    auth?: boolean | "optional";
+    auth?: AuthMode;
     responseType?: "json" | "blob"; // Defaults to json
 }
 

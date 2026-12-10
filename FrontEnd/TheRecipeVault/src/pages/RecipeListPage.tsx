@@ -21,7 +21,6 @@ interface RecipeListPageProps {
 
 export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps) {
     const [searchParams, setSearchParams] = useSearchParams();
-    const [query, setQuery] = useState<string>("");
 
     // Tags belong to one user, so tag filtering is only offered on the user's own lists.
     // The public page skips fetching tags, since logged-out visitors have none
@@ -38,7 +37,7 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
         {label: "TitleDesc", value: "title,desc"}
     ];
 
-    // Tag option is used here just because its fields match what we need, not because its a tag object
+    // Get the chosen sort option from the url paramater
     const sortOption = sortOptions.find(o => o.value === searchParams.get("sort")) ?? null;
 
     // Spring's Pageable is 0-indexed, so the first page is 0. Garbage, negative or absurdly large values
@@ -49,7 +48,27 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
     // The selected tag also lives in the URL (?tag=<id>); a stray tag on the public page is ignored
     const tagId = canFilterByTag ? searchParams.get("tag") ?? undefined : undefined;
 
-    const {data, isPending, isError, error} = useRecipes({ scope, page, tagId, sort: sortOption?.value ?? undefined, query });
+    // Two search values are used for debouncing purposes - One holds the new input,
+    // and the other gets passed to the query after the debouncing period.
+    const search = searchParams.get("search") ?? "";
+    const [searchInput, setSearchInput] = useState(search);
+
+    // Debounces search inputs for 300 ms. Otherwise the page would update on every
+    // keystroke the user makes in the search box
+    useEffect(() => {
+        if (searchInput === search) return; // Nothing changed
+
+        const timer = setTimeout(() => setSearchTerm(searchInput || null), 300);
+        return () => clearTimeout(timer); // Another keystroke will cancel the pending write
+    }, [searchInput]);
+
+    // On page load, synchronizes whats in the search box with the current url state
+    // Otherwise it could show a previous search in the box despite having none active in the url
+    useEffect(() => {
+        setSearchInput(search);
+    }, [search]);
+
+    const {data, isPending, isError, error} = useRecipes({ scope, page, tagId, sort: sortOption?.value ?? undefined, search });
 
     const setPage = (newPage: number, replace = false) => {
         setSearchParams(prev => {
@@ -92,6 +111,21 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
         });
     };
 
+    const setSearchTerm = (newTerm: string | null, replace = true) => {
+        setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
+
+            if (newTerm) {
+                next.set("search", newTerm);
+            } else {
+                next.delete("search");
+            }
+
+            next.delete("page");
+            return next;
+        }, {replace});
+    };
+
     // If the current page no longer exists (e.g. its last recipe was deleted), step back to the last real page.
     // replace: true so this correction doesn't add an extra entry to the browser history
     useEffect(() => {
@@ -110,12 +144,7 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
         return <p>Error: {error.message}</p>
     }
 
-    // Filter the recipes by the search term, if any
     let recipes = data?.content ?? [];
-
-    if (query) {
-        recipes = data.content.filter(recipe => recipe.title.toLowerCase().includes(query.toLowerCase()) || recipe.description.toLowerCase().includes(query.toLowerCase()));
-    }
 
     return (
         <div className = "flex flex-col p-3 md:p-5">
@@ -165,7 +194,7 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
                     </SelectContent>
                 </Select>
                 <div className = "mx-2">
-                    <input type = "text" placeholder = "Search..." onChange = {(e) => setSearchTerm(e.target.value)}></input>
+                    <input type = "text" placeholder = "Search..." value = {searchInput} onChange = {(e) => setSearchInput(e.target.value)}></input>
                 </div>
             </div>
 
@@ -175,7 +204,7 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
                 </div>
             )
             : (
-                <RecipeList recipes = {recipes} />
+                <RecipeList recipes = {recipes} scope = {scope} />
             )}
             <RecipePagination page = {page} totalPages = {data.totalPages} onPageChange = {setPage}/>
         </div>

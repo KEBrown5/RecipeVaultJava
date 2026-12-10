@@ -166,7 +166,11 @@ public class RecipeServiceImpl implements RecipeService {
     @Override
     @Transactional 
     public void deleteRecipeForUser(UUID userId, UUID recipeId) {
-        getRecipeForUser(userId, recipeId).ifPresent(recipeRepository::delete);
+        // Missing and "belongs to another user" both 404, matching update
+        Recipe recipe = getRecipeForUser(userId, recipeId)
+            .orElseThrow(() -> new RecipeNotFoundException(String.format("Recipe with ID '%s' not found", recipeId)));
+
+        recipeRepository.delete(recipe);
     }
 
     // List all of a user's recipes where the status is DRAFT.
@@ -194,8 +198,8 @@ public class RecipeServiceImpl implements RecipeService {
 
     // Start of public recipe methods  
     @Override
-    public Page<Recipe> listAllPublicRecipes(UUID tagId, String query, Pageable pageable) {
-        return recipeRepository.findByStatusAndPublicityAndTagsIdAndQuery(DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC, tagId, query, pageable);
+    public Page<Recipe> listAllPublicRecipes(UUID tagId, String search, Pageable pageable) {
+        return recipeRepository.findByStatusAndPublicityAndTagsIdAndQuery(DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC, tagId, search, pageable);
     }
 
     // TODO

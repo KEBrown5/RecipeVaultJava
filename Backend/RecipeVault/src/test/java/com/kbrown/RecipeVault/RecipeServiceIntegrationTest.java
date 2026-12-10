@@ -274,13 +274,14 @@ class RecipeServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void deleteRecipe_byNonOwner_doesNothing() {
+    void deleteRecipe_byNonOwner_throwsNotFoundAndKeepsRecipe() {
         User owner = persistUser("owner", "owner@example.com");
         User other = persistUser("other", "other@example.com");
         Recipe recipe = createRecipe(owner, "Safe", PUBLISHED, PUBLIC);
         flushAndClear();
 
-        recipeService.deleteRecipeForUser(other.getId(), recipe.getId());
+        assertThrows(RecipeNotFoundException.class,
+            () -> recipeService.deleteRecipeForUser(other.getId(), recipe.getId()));
         flushAndClear();
 
         assertTrue(recipeRepository.findById(recipe.getId()).isPresent());
