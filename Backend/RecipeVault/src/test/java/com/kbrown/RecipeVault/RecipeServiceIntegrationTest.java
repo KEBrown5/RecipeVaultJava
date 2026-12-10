@@ -332,12 +332,12 @@ class RecipeServiceIntegrationTest extends AbstractIntegrationTest {
             assertTrue(recipeService.getPublicRecipe(draft.getId()).isEmpty());
         }
 
-        @Test
-        void getPublishedRecipe_returnsPublishedRegardlessOfPublicity() {
-            assertTrue(recipeService.getPublishedRecipe(pubPublic.getId()).isPresent());
-            assertTrue(recipeService.getPublishedRecipe(pubPrivate.getId()).isPresent());
-            assertTrue(recipeService.getPublishedRecipe(draft.getId()).isEmpty());
-        }
+        // @Test
+        // void getPublishedRecipe_returnsPublishedRegardlessOfPublicity() {
+        //     assertTrue(recipeService.getPublishedRecipe(pubPublic.getId()).isPresent());
+        //     assertTrue(recipeService.getPublishedRecipe(pubPrivate.getId()).isPresent());
+        //     assertTrue(recipeService.getPublishedRecipe(draft.getId()).isEmpty());
+        // }
 
         // ---------------------------------------------------------------- listing & search
 

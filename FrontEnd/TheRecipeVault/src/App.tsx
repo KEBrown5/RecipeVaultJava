@@ -24,8 +24,8 @@ export default function App() {
           <Route path = "/register" element = {<RegisterPage />} />
           <Route path = "/public/recipes/:id" element = {<RecipePage scope = "public"/>} />
           <Route path = "/public" element = {<RecipeListPage scope = "public" emptyText = "No Public Recipes" />} />
-          {/* Nesting a page in <ProtectedRoute> enforces authorization, redirects to login page if auth fails */}
           
+          {/* Nesting a page in <ProtectedRoute> enforces authorization, redirects to login page if auth fails */}    
           {/* Same page for both: no id = blank form, id = form filled with that recipe.
               The different keys make React start a fresh form when switching between them */}
           <Route path = "/" element = {<ProtectedRoute><RecipeListPage scope = "private" emptyText = "You have no recipes" /></ProtectedRoute>} />

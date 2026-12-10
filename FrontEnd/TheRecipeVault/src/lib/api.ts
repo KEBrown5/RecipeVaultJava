@@ -1,5 +1,5 @@
 import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, RecipeFilters, RecipeScope, SpringBootPagination, Tag, UpdatePasswordRequest, UpdateRecipeRequest, UpdateRecipeResponse, UpdateUserRequest, UserLoginRequest } from "@/domain/domain";
-import { apiFetch, type AuthMode } from "./apiFetch";
+import { apiFetch } from "./apiFetch";
 
 const baseRecipeUrl = "http://localhost:8080/api/v1/recipes";
 const basePublicUrl = "http://localhost:8080/api/v1/public/recipes";
@@ -15,7 +15,6 @@ export const login = async (request: UserLoginRequest) => {
     const response = await apiFetch(baseAuthUrl + "/login", {
         method: "POST",
         body: JSON.stringify(request),
-        auth: false,
     });
 
     return response;
@@ -27,7 +26,6 @@ export const createUser = async (request: CreateUserRequest) => {
     const response = await apiFetch(baseUserUrl + "/createUser", {
         method: "POST",
         body: JSON.stringify(request),
-        auth: false,
     });
 
     return response;
@@ -73,11 +71,10 @@ export const deleteAccount = async (): Promise<void> => {
 // The one place each scope's endpoint and auth requirement is defined.
 // base: used for both the list and fetching by id
 // listPath: appended to base for the list endpoint
-// auth: public endpoints never send a token, the user's own endpoints require one
-const recipeEndpoints: Record<RecipeScope, { base: string; listPath: string; auth: AuthMode }> = {
-    public:  { base: basePublicUrl, listPath: "",        auth: false },
-    private: { base: baseRecipeUrl, listPath: "",        auth: true },
-    drafts:  { base: baseRecipeUrl, listPath: "/drafts", auth: true },
+const recipeEndpoints: Record<RecipeScope, { base: string; listPath: string; }> = {
+    public:  { base: basePublicUrl, listPath: "" },
+    private: { base: baseRecipeUrl, listPath: "" },
+    drafts:  { base: baseRecipeUrl, listPath: "/drafts" },
 };
 
 export const getRecipes = async ({scope, page = 0, size = 10, tagId, sort, search}: RecipeFilters): Promise<SpringBootPagination<Recipe>> => {
@@ -96,13 +93,27 @@ export const getRecipes = async ({scope, page = 0, size = 10, tagId, sort, searc
         params.set("search", search);
     }
 
-    const { base, listPath, auth } = recipeEndpoints[scope];
-    return await apiFetch(`${base}${listPath}?${params}`, { auth });
+    const { base, listPath } = recipeEndpoints[scope];
+    return await apiFetch(`${base}${listPath}?${params}`);
 }
 
+// Theoretically, I shouldn't need draft as a scope as drafts are hardcoded private
+// Therefore, it should be between public and private recipe. 
+
+// Possible:
+// Have one endpoint for fetching a recipe by id
+// If the recipe publicity is private, check if the provided auth token matches the userId
+// If no token was sent or it doesn't match, return a 404?
+// - This would allow requests through the filter regardless of who is making it,
+// - which in theory shouldn't be an issue as ownership is checked at service level as well,
+// - but may not be best practice
+
+// Alternatively, maintain 2 getRecipe endpoints, one for private recipes that are protected in the filter
+// and one for public recipes, which allow all requests through to view
+
 export const getRecipe = async (id: string, scope: RecipeScope): Promise<Recipe> => {
-    const { base, auth } = recipeEndpoints[scope];
-    return await apiFetch(`${base}/${id}`, { auth });
+    const { base } = recipeEndpoints[scope];
+    return await apiFetch(`${base}/${id}`);
 }
 
 // Builds the multipart body that create and update both expect:
@@ -147,7 +158,6 @@ export const deleteRecipe = async (id: string): Promise<void> => {
 export const getIngredients = async (query: string) => {
     const response = await apiFetch(baseIngredientUrl + `?search=${encodeURIComponent(query)}`, {
         method: "GET",
-        auth: false,
     });
 
     return response;
@@ -175,7 +185,6 @@ export const getImage = async (path: string): Promise<Blob> => {
     const response = await apiFetch(`http://localhost:8080${path}`, {
         method: "GET",
         responseType: "blob",
-        auth: "optional",
     });
 
     return response;

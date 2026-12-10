@@ -26,7 +26,7 @@ export function useRecipes(filters: RecipeFilters) {
     });
 }
 
-// Only fetches when an id is given, so the create page can call it with no id
+// Only fetches when an id is given
 export function useRecipe(id: string | undefined, scope: "public" | "private") {
     return useQuery({queryKey: recipeKeys.detail(id ?? "", scope), queryFn: () => getRecipe(id!, scope), enabled: !!id});
 }

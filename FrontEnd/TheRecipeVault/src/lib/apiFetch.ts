@@ -2,22 +2,16 @@
 
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 
-// true (default): token required, throws if missing
-// "optional": sends the token if there is one, otherwise calls the endpoint logged out
-// false: never sends a token
-export type AuthMode = boolean | "optional";
-
 interface ApiFetchOptions extends RequestInit {
-    auth?: AuthMode;
     responseType?: "json" | "blob"; // Defaults to json
 }
 
 // Helper function for creating API requests
-// If an endpoint expects auth (Jwt) then the auth flag should be set to true (default)
-// If an endpoint should be public (such as login) set the auth flag to false
+// Tries to send an auth token by default. If none found, then the user
+// cannot access protected endpoints such as createRecipe.
 export const apiFetch = async <T = unknown> (
     url: string,
-    {auth = true, responseType = "json", ...options}: ApiFetchOptions = {},
+    {responseType = "json", ...options}: ApiFetchOptions = {},
 ) => {
     const headers = new Headers(options.headers);
 
@@ -25,15 +19,10 @@ export const apiFetch = async <T = unknown> (
         headers.set("Content-Type", "application/json");
     }
 
-    // If expecting auth, look for the user's JWT
-    if (auth) {
-        const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
-        if (token) {
-            headers.set("Authorization", `Bearer ${token}`);
-        } else if (auth !== "optional") {
-            throw new Error("User not authenticated");
-        }
+    if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
     }
 
     const response = await fetch(url, {...options, headers});
