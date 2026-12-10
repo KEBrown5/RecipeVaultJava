@@ -203,10 +203,10 @@ public class RecipeServiceImpl implements RecipeService {
     }
 
     // TODO
-    @Override
-    public Optional<Recipe> getPublishedRecipe(UUID recipeId) {
-        return recipeRepository.findByIdAndStatus(recipeId, DraftStatusEnum.PUBLISHED);
-    }
+    // @Override
+    // public Optional<Recipe> getPublishedRecipe(UUID recipeId) {
+    //     return recipeRepository.findByIdAndStatus(recipeId, DraftStatusEnum.PUBLISHED);
+    // }
 
     // Get a recipe the current user is allowed to view: any of their own recipes,
     // or another user's recipe that is both published and public.

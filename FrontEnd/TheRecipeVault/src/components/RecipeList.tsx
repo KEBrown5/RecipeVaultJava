@@ -7,7 +7,6 @@ import RecipeImage from "./RecipeImage";
 // Abstracting it like this allows for passing it different lists
 // of recipes to display, such as private, public, drafts, etc...
 
-// TODO - Add sorting
 // Loading, error and empty states are handled by the parent before rendering this
 interface RecipeListProps {
     recipes: Recipe[];

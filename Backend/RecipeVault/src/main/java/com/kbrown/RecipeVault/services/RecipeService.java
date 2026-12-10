@@ -44,7 +44,7 @@ public interface RecipeService {
 
     // Optional<Recipe> getViewableRecipe(UUID userId, UUID recipeId);
 
-    Optional<Recipe> getPublishedRecipe(UUID recipeId);
+    // Optional<Recipe> getPublishedRecipe(UUID recipeId);
 
     // True if the image belongs to a recipe the user can view (same rules as getViewableRecipe).
     // userId is null for logged-out visitors
