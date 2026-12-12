@@ -17,6 +17,8 @@ import com.kbrown.RecipeVault.domain.entities.Tag;
 public interface TagRepository extends JpaRepository<Tag, UUID> {
     Optional<Tag> findByNameAndOwnerId(String name, UUID userId);
 
+    Optional<Tag> findByOwnerIdAndId(UUID userId, UUID id);
+
     Page<Tag> findByOwnerId(UUID userId, Pageable pageable);
 
     List<Tag> findByOwnerIdAndIdIn(UUID userId, Collection<UUID> ids);

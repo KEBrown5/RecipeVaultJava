@@ -1,4 +1,4 @@
-import { createBrowserRouter, Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
 import { useAuth } from "./hooks/AuthContext";
 import NavMenu from "./components/NavMenu";
 import LoginPage from "./pages/LoginPage";
@@ -9,6 +9,7 @@ import RecipeListPage from "./pages/RecipeListPage";
 import RegisterPage from "./pages/RegisterPage";
 import RecipePage from "./pages/RecipePage";
 import ProfilePage from "./pages/ProfilePage";
+import TagManagerPage from "./pages/TagManagerPage";
 
 export default function App() {
   const {isAuthenticated} = useAuth();
@@ -24,7 +25,7 @@ export default function App() {
           <Route path = "/register" element = {<RegisterPage />} />
           <Route path = "/public/recipes/:id" element = {<RecipePage scope = "public"/>} />
           <Route path = "/public" element = {<RecipeListPage scope = "public" emptyText = "No Public Recipes" />} />
-          
+
           {/* Nesting a page in <ProtectedRoute> enforces authorization, redirects to login page if auth fails */}    
           {/* Same page for both: no id = blank form, id = form filled with that recipe.
               The different keys make React start a fresh form when switching between them */}
@@ -34,6 +35,7 @@ export default function App() {
           <Route path = "/drafts" element = {<ProtectedRoute><RecipeListPage scope = "drafts" emptyText = "You have no drafts" /></ProtectedRoute>} />
           <Route path = "/recipes/:id/edit" element = {<ProtectedRoute><RecipeEditorPage key = "edit" /></ProtectedRoute>} />
           <Route path = "/recipes/:id" element = {<ProtectedRoute><RecipePage scope = "private" /></ProtectedRoute>} />
+          <Route path = "/tags" element = {<ProtectedRoute><TagManagerPage /></ProtectedRoute>} />
           {/* Unknown paths show a not-found page rather than silently redirecting to login,
               so a broken link is obvious */}
           <Route path = "*" element = {<NotFoundPage />} />

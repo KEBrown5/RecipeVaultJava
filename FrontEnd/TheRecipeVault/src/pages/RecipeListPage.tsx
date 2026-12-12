@@ -1,5 +1,6 @@
 import RecipeList from "@/components/RecipeList";
 import RecipePagination from "@/components/RecipePagination";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { type RecipeScope, type TagOption } from "@/domain/domain";
 import { useRecipes } from "@/hooks/useRecipes";
@@ -193,9 +194,12 @@ export default function RecipeListPage({ scope, emptyText }: RecipeListPageProps
                         </SelectGroup>
                     </SelectContent>
                 </Select>
-                <div className = "mx-2">
-                    <input type = "text" placeholder = "Search..." value = {searchInput} onChange = {(e) => setSearchInput(e.target.value)}></input>
-                </div>
+                <SearchInput
+                    className = "mx-2 w-full max-w-64"
+                    placeholder = "Search recipes..."
+                    value = {searchInput}
+                    onChange = {(e) => setSearchInput(e.target.value)}
+                />
             </div>
 
             {recipes.length === 0 ? (

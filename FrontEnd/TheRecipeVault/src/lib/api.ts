@@ -1,4 +1,4 @@
-import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, RecipeFilters, RecipeScope, SpringBootPagination, Tag, UpdatePasswordRequest, UpdateRecipeRequest, UpdateRecipeResponse, UpdateUserRequest, UserLoginRequest } from "@/domain/domain";
+import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, RecipeFilters, RecipeScope, SpringBootPagination, Tag, UpdatePasswordRequest, UpdateRecipeRequest, UpdateRecipeResponse, UpdateTagRequest, UpdateUserRequest, UserLoginRequest } from "@/domain/domain";
 import { apiFetch } from "./apiFetch";
 
 const baseRecipeUrl = "http://localhost:8080/api/v1/recipes";
@@ -97,20 +97,6 @@ export const getRecipes = async ({scope, page = 0, size = 10, tagId, sort, searc
     return await apiFetch(`${base}${listPath}?${params}`);
 }
 
-// Theoretically, I shouldn't need draft as a scope as drafts are hardcoded private
-// Therefore, it should be between public and private recipe. 
-
-// Possible:
-// Have one endpoint for fetching a recipe by id
-// If the recipe publicity is private, check if the provided auth token matches the userId
-// If no token was sent or it doesn't match, return a 404?
-// - This would allow requests through the filter regardless of who is making it,
-// - which in theory shouldn't be an issue as ownership is checked at service level as well,
-// - but may not be best practice
-
-// Alternatively, maintain 2 getRecipe endpoints, one for private recipes that are protected in the filter
-// and one for public recipes, which allow all requests through to view
-
 export const getRecipe = async (id: string, scope: RecipeScope): Promise<Recipe> => {
     const { base } = recipeEndpoints[scope];
     return await apiFetch(`${base}/${id}`);
@@ -170,6 +156,21 @@ export const createTag = async (request: CreateTagRequest): Promise<Tag> => {
     });
 
     return response;
+}
+
+export const editTag = async (request: UpdateTagRequest): Promise<Tag> => {
+    const response = await apiFetch(`${baseTagUrl}/${request.id}`, {
+        method: "PUT",
+        body: JSON.stringify(request),
+    });
+
+    return response;
+}
+
+export const deleteTag = async (id: string): Promise<void> => {
+    await apiFetch(`${baseTagUrl}/${id}`, {
+        method: "DELETE",
+    });
 }
 
 // Asks for a large page so the tag picker sees all of the user's tags, not just Spring's default 20
