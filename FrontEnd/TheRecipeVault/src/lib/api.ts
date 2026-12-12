@@ -1,4 +1,4 @@
-import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, RecipeFilters, RecipeScope, SpringBootPagination, Tag, UpdatePasswordRequest, UpdateRecipeRequest, UpdateRecipeResponse, UpdateUserRequest, UserLoginRequest } from "@/domain/domain";
+import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, RecipeFilters, RecipeScope, SpringBootPagination, Tag, UpdatePasswordRequest, UpdateRecipeRequest, UpdateRecipeResponse, UpdateTagRequest, UpdateUserRequest, UserLoginRequest } from "@/domain/domain";
 import { apiFetch } from "./apiFetch";
 
 const baseRecipeUrl = "http://localhost:8080/api/v1/recipes";
@@ -156,6 +156,21 @@ export const createTag = async (request: CreateTagRequest): Promise<Tag> => {
     });
 
     return response;
+}
+
+export const editTag = async (request: UpdateTagRequest): Promise<Tag> => {
+    const response = await apiFetch(`${baseTagUrl}/${request.id}`, {
+        method: "PUT",
+        body: JSON.stringify(request),
+    });
+
+    return response;
+}
+
+export const deleteTag = async (id: string): Promise<void> => {
+    await apiFetch(`${baseTagUrl}/${id}`, {
+        method: "DELETE",
+    });
 }
 
 // Asks for a large page so the tag picker sees all of the user's tags, not just Spring's default 20

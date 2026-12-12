@@ -1,5 +1,6 @@
 package com.kbrown.RecipeVault.repositories;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -12,6 +13,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.kbrown.RecipeVault.domain.entities.Recipe;
+import com.kbrown.RecipeVault.domain.entities.Tag;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 
@@ -64,4 +66,6 @@ public interface RecipeRepository extends JpaRepository<Recipe, UUID> {
         "AND (:query IS NULL OR LOWER(r.title) LIKE LOWER(CONCAT('%', CAST(:query AS String), '%')) OR LOWER(r.description) LIKE LOWER(CONCAT('%', CAST(:query AS String), '%')))"
     )
     Page<Recipe> findByStatusAndPublicityAndTagsIdAndQuery(@Param("status") DraftStatusEnum status, @Param("publicity") PublicityStatusEnum publicity, @Param("tagId") UUID tagId, @Param("query") String query, Pageable pageable);
+
+    List<Recipe> findByTagsId(UUID tagId);
 }

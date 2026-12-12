@@ -1,6 +1,7 @@
 import type { SpringBootPagination, Tag } from '@/domain/domain';
-import { createTag, getTags } from '@/lib/api';
+import { createTag, deleteTag, editTag, getTags } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { recipeKeys } from './useRecipes';
 
 export const tagKeys = {
     all: ["tags"] as const,
@@ -24,6 +25,30 @@ export function useCreateTag() {
                 old ? { ...old, content: [...old.content, created] } : old,
             );
             queryClient.invalidateQueries({queryKey: tagKeys.all});
+        },
+    });
+}
+
+// Recipes carry their own copy of their tags, so renaming or deleting a tag
+// also has to refresh any cached recipe lists and details
+export function useEditTag() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: editTag,
+        onSuccess: () => {
+            queryClient.invalidateQueries({queryKey: tagKeys.all});
+            queryClient.invalidateQueries({queryKey: recipeKeys.all});
+        },
+    });
+}
+
+export function useDeleteTag() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: deleteTag,
+        onSuccess: () => {
+            queryClient.invalidateQueries({queryKey: tagKeys.all});
+            queryClient.invalidateQueries({queryKey: recipeKeys.all});
         },
     });
 }

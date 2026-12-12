@@ -196,3 +196,8 @@ export interface UpdatePasswordRequest {
 export interface CreateTagRequest {
     name: string;
 }
+
+export interface UpdateTagRequest {
+    id: string;
+    name: string;
+}
