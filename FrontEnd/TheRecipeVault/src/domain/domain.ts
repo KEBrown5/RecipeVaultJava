@@ -74,13 +74,14 @@ export interface RecipeIngredientRequest {
     // Don't need to send in recipeId as it will be derived
 }
 
+// Create recipe request does not take in an image url. Instead, the 
+// image is sent seperately as a part in multipart/form-data
 export interface CreateRecipeRequest {
     title: string;
     description?: string;
     servings: number;
     prepTime: number;
     cookTime: number;
-    imageUrl?: string;
     status: RecipeStatus;
     publicity: PublicityStatusEnum;
     tagIds?: string[];               // IDs of existing tags (new tags are created through POST /tags first)
