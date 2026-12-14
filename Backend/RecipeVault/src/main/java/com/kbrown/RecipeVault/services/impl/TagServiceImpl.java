@@ -38,6 +38,7 @@ public class TagServiceImpl implements TagService {
     }
 
     @Override 
+    @Transactional
     public Tag createTagForUser(UUID userId, CreateTagRequest request) {
         String name = normalizeName(request.getName());
 
@@ -59,6 +60,7 @@ public class TagServiceImpl implements TagService {
     }
 
     @Override
+    @Transactional
     public Tag updateTagForUser(UUID userId, UUID id, UpdateTagRequest request) {
         String name = normalizeName(request.getName());
 
@@ -95,11 +97,13 @@ public class TagServiceImpl implements TagService {
     }
 
     @Override 
+    @Transactional(readOnly = true)
     public Page<Tag> getTagsForUser(UUID userId, Pageable pageable) {
         return tagRepository.findByOwnerId(userId, pageable);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Set<Tag> getTagsForUserByIds(UUID userId, Set<UUID> tagIds) {
         if (tagIds == null || tagIds.isEmpty()) {
             return new HashSet<>();

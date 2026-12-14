@@ -27,7 +27,7 @@ public class CreateRecipeRequestDto {
     public CreateRecipeRequestDto(
             @NotBlank(message = "Recipe needs a title") @Length(max = 50, message = "Title cannot exceed 50 characters") String title,
             @Length(max = 1000, message = "Description cannot exceed 1000 characters") String description,
-            @Positive int servings, @Positive int prepTime, @Positive int cookTime, String imageUrl,
+            @Positive int servings, @Positive int prepTime, @Positive int cookTime, 
             @NotNull(message = "Recipe draft status cannot be null") DraftStatusEnum status,
             @NotNull(message = "Recipe publicity status cannot be null") PublicityStatusEnum publicity,
             Set<@NotNull(message = "Tag ids cannot be null") UUID> tagIds,
@@ -38,7 +38,6 @@ public class CreateRecipeRequestDto {
         this.servings = servings;
         this.prepTime = prepTime;
         this.cookTime = cookTime;
-        this.imageUrl = imageUrl;
         this.status = status;
         this.publicity = publicity;
         this.tagIds = tagIds;
@@ -61,8 +60,6 @@ public class CreateRecipeRequestDto {
 
     @Positive 
     private int cookTime;
-
-    private String imageUrl;
 
     @NotNull(message = "Recipe draft status cannot be null")
     private DraftStatusEnum status;
@@ -120,14 +117,6 @@ public class CreateRecipeRequestDto {
 
     public void setCookTime(int cookTime) {
         this.cookTime = cookTime;
-    }
-
-    public String getImageUrl() {
-        return imageUrl;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
     }
 
     public DraftStatusEnum getStatus() {

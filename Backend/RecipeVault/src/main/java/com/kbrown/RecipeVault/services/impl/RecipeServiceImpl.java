@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.kbrown.RecipeVault.domain.AddStepRequest;
 import com.kbrown.RecipeVault.domain.CreateRecipeIngredientRequest;
@@ -36,7 +37,6 @@ import com.kbrown.RecipeVault.services.RecipeService;
 import com.kbrown.RecipeVault.services.TagService;
 
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
 
 
 // @Service annotation lets Springboot know to create an instance on app startup
@@ -175,6 +175,7 @@ public class RecipeServiceImpl implements RecipeService {
 
     // List all of a user's recipes where the status is DRAFT.
     @Override
+    @Transactional(readOnly = true)
     public Page<Recipe> listDraftsForUser(UUID userId, UUID tagId, String query, Pageable pageable) {
         return recipeRepository.findByPublisherIdAndStatusAndTagsIdAndQuery(userId, DraftStatusEnum.DRAFT, tagId, query, pageable);
 
@@ -182,6 +183,7 @@ public class RecipeServiceImpl implements RecipeService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<Recipe> listPublishedRecipesForUser(Pageable pageable, UUID userId, UUID tagId, String query) {
         return recipeRepository.findByPublisherIdAndStatusAndTagsIdAndQuery(userId, DraftStatusEnum.PUBLISHED, tagId, query, pageable);
 
@@ -190,6 +192,7 @@ public class RecipeServiceImpl implements RecipeService {
 
     // Get a recipe for the current user
     @Override
+    @Transactional(readOnly = true)
     public Optional<Recipe> getRecipeForUser(UUID userId, UUID recipeId) {
         return recipeRepository.findByPublisherIdAndId(userId, recipeId);
     }
@@ -198,6 +201,7 @@ public class RecipeServiceImpl implements RecipeService {
 
     // Start of public recipe methods  
     @Override
+    @Transactional(readOnly = true)
     public Page<Recipe> listAllPublicRecipes(UUID tagId, String search, Pageable pageable) {
         return recipeRepository.findByStatusAndPublicityAndTagsIdAndQuery(DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC, tagId, search, pageable);
     }
@@ -220,10 +224,10 @@ public class RecipeServiceImpl implements RecipeService {
     //         .or(() -> recipeRepository.findByIdAndStatusAndPublicity(recipeId, DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC));
     // }
 
-    // TODO - Update image handling/functionality
     // Mirrors getViewableRecipe: owners can see any of their images, everyone else
     // only images of published public recipes. Images with no recipe are never viewable
     @Override
+    @Transactional(readOnly = true)
     public boolean canViewImage(UUID userId, String imageUrl) {
         if (userId != null && recipeRepository.existsByImageUrlAndPublisherId(imageUrl, userId)) {
             return true;
@@ -233,6 +237,7 @@ public class RecipeServiceImpl implements RecipeService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Recipe> getPublicRecipe(UUID recipeId) {
         return recipeRepository.findByIdAndStatusAndPublicity(recipeId, DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC);
     }

@@ -3,7 +3,7 @@ import { PublicityStatusEnum, type CreateRecipeRequest, type Recipe, type Recipe
 // What the form holds: the request fields, minus what the form doesn't edit directly
 // (status comes from the clicked submit button, imageUrl is set by the backend),
 // plus the selected image file
-export type RecipeFormValues = Omit<CreateRecipeRequest, "imageUrl" | "status"> & {
+export type RecipeFormValues = Omit<CreateRecipeRequest, "status"> & {
     image?: FileList;
 };
 
@@ -34,7 +34,7 @@ export const toFormValues = (recipe: Recipe): RecipeFormValues => ({
     recipeIngredients: recipe.recipeIngredients?.length ? recipe.recipeIngredients : emptyRecipe.recipeIngredients,
 });
 
-// Converts the form back into the request body. The image file travels separately
+// Converts form to a CreateRecipeRequest - Removes image from the list because it gets sent seperately
 export const toRequest = (values: RecipeFormValues, status: RecipeStatus): CreateRecipeRequest => {
     const request = { ...values, status };
     delete request.image;

@@ -37,18 +37,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final ImageStorageService imageStorageService;
-    private final RecipeService recipeService;
 
     @Autowired 
     private PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(UserRepository userRepository, RecipeService recipeService, ImageStorageService imageStorageService) {
+    public UserServiceImpl(UserRepository userRepository, ImageStorageService imageStorageService) {
         this.userRepository = userRepository;
-        this.recipeService = recipeService;
         this.imageStorageService = imageStorageService;
     }
 
     @Override
+    @Transactional
     public User createUser(CreateUserRequest request) {
         if (!request.getPassword().equals(request.getPasswordConfirm())) {
             throw new UserException("Passwords do not match"); // Maybe create a custom user exception in the future
@@ -94,6 +93,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User findByEmail(String email) {
         User user = userRepository.findByEmail(email).orElseThrow(() -> new UserNotFoundException(String.format("User not found with email: %s", email)));
 
@@ -101,11 +101,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<User> listAllUsers(Pageable pageable) {
         return userRepository.findAll(pageable);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User getUserById(UUID id) {
         User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(String.format("User not found with ID: %s", id)));
 
@@ -113,6 +115,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override 
+    @Transactional
     public void updatePassword(UpdatePasswordRequest request, UUID id) {
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             throw new UpdatePasswordException("Passwords do not match");
@@ -128,6 +131,7 @@ public class UserServiceImpl implements UserService {
 
     // Takes in a request with updated user info and the id of the user to be updated (from their login token)
     @Override
+    @Transactional
     public User updateUser(UpdateUserRequest request, UUID userId) {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(String.format("User not found with ID: %s", userId)));
 
