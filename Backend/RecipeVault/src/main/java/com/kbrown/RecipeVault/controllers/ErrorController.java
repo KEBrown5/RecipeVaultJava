@@ -1,5 +1,6 @@
 package com.kbrown.RecipeVault.controllers;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -9,6 +10,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import com.kbrown.RecipeVault.domain.dtos.exceptionDtos.ApiErrorResponseDto;
 import com.kbrown.RecipeVault.exceptions.AuthException;
+import com.kbrown.RecipeVault.exceptions.DuplicateIngredientException;
 import com.kbrown.RecipeVault.exceptions.ImageStorageException;
 import com.kbrown.RecipeVault.exceptions.IngredientNotFoundException;
 import com.kbrown.RecipeVault.exceptions.RecipeNotFoundException;
@@ -76,5 +78,21 @@ public class ErrorController {
         error.setStatus(HttpStatus.UNAUTHORIZED.value());
         error.setMessage(ex.getMessage());
         return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(DuplicateIngredientException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleDuplicateIngredientException(Exception ex) {
+        ApiErrorResponseDto error = new ApiErrorResponseDto();
+        error.setStatus(HttpStatus.CONFLICT.value());
+        error.setMessage(ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleConflict(Exception ex) {
+        ApiErrorResponseDto error = new ApiErrorResponseDto();
+        error.setStatus(HttpStatus.CONFLICT.value());
+        error.setMessage("Request conflicts with existing data");   // don't echo ex.getMessage(), it leaks SQL details
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 }

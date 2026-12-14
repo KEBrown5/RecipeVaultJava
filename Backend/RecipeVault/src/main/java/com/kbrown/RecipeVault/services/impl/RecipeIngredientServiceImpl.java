@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.kbrown.RecipeVault.domain.CreateRecipeIngredientRequest;
 import com.kbrown.RecipeVault.domain.entities.Ingredient;
@@ -15,8 +16,6 @@ import com.kbrown.RecipeVault.repositories.RecipeIngredientRepository;
 import com.kbrown.RecipeVault.repositories.RecipeRepository;
 import com.kbrown.RecipeVault.services.RecipeIngredientService;
 
-import jakarta.transaction.Transactional;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -24,17 +23,14 @@ import org.springframework.data.domain.Pageable;
 public class RecipeIngredientServiceImpl implements RecipeIngredientService {
 
     private final RecipeIngredientRepository recipeIngredientRepository;
-    private final IngredientRepository ingredientRepository;
-    private final RecipeRepository recipeRepository;
 
     public RecipeIngredientServiceImpl(RecipeIngredientRepository recipeIngredientRepository,
             IngredientRepository ingredientRepository, RecipeRepository recipeRepository) {
         this.recipeIngredientRepository = recipeIngredientRepository;
-        this.ingredientRepository = ingredientRepository;
-        this.recipeRepository = recipeRepository;
     }
 
     @Override 
+    @Transactional(readOnly = true)
     public List<RecipeIngredient> getIngredients(UUID recipeId) {
         return recipeIngredientRepository.findByIdRecipeId(recipeId);
     }

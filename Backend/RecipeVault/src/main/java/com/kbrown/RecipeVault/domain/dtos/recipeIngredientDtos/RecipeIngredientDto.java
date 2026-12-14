@@ -1,20 +1,24 @@
 package com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos;
 
-import java.util.UUID;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
-import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 
 public class RecipeIngredientDto {
+    @NotBlank(message = "Ingredient name cannot be blank")
     private String name;
+
+    @Positive(message = "Quantity must be greater than 0")
     private double quantity;
+
+    @NotBlank(message = "Unit cannot be blank")
     private String unit;
 
     public RecipeIngredientDto() {
     }
 
-    public RecipeIngredientDto(String name, double quantity, String unit) {
+    public RecipeIngredientDto(@NotBlank(message = "Ingredient name cannot be blank") String name,
+            @Positive(message = "Quantity must be greater than 0") double quantity,
+            @NotBlank(message = "Unit cannot be blank") String unit) {
         this.name = name;
         this.quantity = quantity;
         this.unit = unit;
