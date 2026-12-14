@@ -11,19 +11,19 @@ public class UpdateUserRequestDto {
 
     }
 
-    public UpdateUserRequestDto(@NotBlank(message = "username must be provided") @Length(max = 50, message = "username cannot exceed 50 characters") String username,
-            @NotBlank(message = "Email must be provided") @Length(max = 100, message = "Email cannot exceed 100 characters") String email) {
+    public UpdateUserRequestDto(@NotBlank(message = "username must be provided") @Length(max = 25, message = "username cannot exceed 25 characters") String username,
+            @NotBlank(message = "Email must be provided") @Email(message = "Invalid email format") @Length(max = 75, message = "Email cannot exceed 75 characters") String email) {
         this.username = username;
         this.email = email;
     }
 
     @NotBlank(message = "username must be provided")
-    @Length(max = 50, message = "username cannot exceed 50 characters")
+    @Length(max = 25, message = "username cannot exceed 25 characters")
     private String username;
 
     @NotBlank(message = "Email must be provided")
-    @Email
-    @Length(max = 100, message = "Email cannot exceed 100 characters")
+    @Email(message = "Invalid email format")
+    @Length(max = 75, message = "Email cannot exceed 75 characters")
     private String email;
 
     public String getUsername() {

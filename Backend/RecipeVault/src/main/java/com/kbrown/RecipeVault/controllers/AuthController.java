@@ -1,5 +1,6 @@
 package com.kbrown.RecipeVault.controllers;
 
+import jakarta.validation.Valid;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
@@ -37,7 +38,7 @@ public class AuthController {
     // Post endpoint for validating user login. Takes in user email and password,
     // authenticates via authService, and returns a jwt on success
     @PostMapping ("/login")
-    public ResponseEntity<UserLoginResponseDto> login(@RequestBody UserLoginRequestDto userLoginRequestDto) {
+    public ResponseEntity<UserLoginResponseDto> login(@Valid @RequestBody UserLoginRequestDto userLoginRequestDto) {
         UserLoginRequest userLoginRequest = authMapper.fromUserLoginRequestDto(userLoginRequestDto);
 
         UserDetails userDetails = authService.authenticate(userLoginRequest.getEmail(), userLoginRequest.getPassword());

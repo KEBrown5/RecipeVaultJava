@@ -24,6 +24,7 @@ import com.kbrown.RecipeVault.mappers.TagMapper;
 import com.kbrown.RecipeVault.services.TagService;
 
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 
 @RestController 
 @RequestMapping(path = "/api/v1/tags")
@@ -38,7 +39,7 @@ public class TagController {
 
     @PostMapping 
     @Transactional 
-    public ResponseEntity<TagDto> createTag(@RequestAttribute UUID userId, @RequestBody TagDto dto) {
+    public ResponseEntity<TagDto> createTag(@RequestAttribute UUID userId, @Valid @RequestBody TagDto dto) {
         CreateTagRequest createTagRequest = tagMapper.fromTagDto(dto);
         Tag tag = tagService.createTagForUser(userId, createTagRequest);
         TagDto responseDto = tagMapper.toTagDto(tag);
@@ -47,7 +48,7 @@ public class TagController {
 
     @Transactional
     @PutMapping(path = "/{id}")
-    public ResponseEntity<TagDto> updateTag(@RequestAttribute UUID userId, @PathVariable UUID id, @RequestBody TagDto dto) {
+    public ResponseEntity<TagDto> updateTag(@RequestAttribute UUID userId, @PathVariable UUID id, @Valid @RequestBody TagDto dto) {
         UpdateTagRequest updateTagRequest = tagMapper.fromUpdateTagRequestDto(dto);
         Tag tag = tagService.updateTagForUser(userId, id, updateTagRequest);
         TagDto responseDto = tagMapper.toTagDto(tag);

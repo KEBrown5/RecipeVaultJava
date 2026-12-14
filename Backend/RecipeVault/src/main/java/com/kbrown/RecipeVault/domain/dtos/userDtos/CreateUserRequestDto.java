@@ -2,6 +2,7 @@ package com.kbrown.RecipeVault.domain.dtos.userDtos;
 
 import org.hibernate.validator.constraints.Length;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 public class CreateUserRequestDto {
@@ -21,6 +22,7 @@ public class CreateUserRequestDto {
     public String username;
 
     @NotBlank(message = "Email cannot be null")
+    @Email(message = "Invalid email format")
     @Length(max = 75, message = "Email cannot exceed 75 characters")
     public String email;
 
