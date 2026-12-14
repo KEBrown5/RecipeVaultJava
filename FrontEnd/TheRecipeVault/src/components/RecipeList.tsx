@@ -1,4 +1,4 @@
-import type { Recipe, RecipeScope, Tag } from "@/domain/domain";
+import type { Recipe, RecipeScope } from "@/domain/domain";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
 import RecipeImage from "./RecipeImage";

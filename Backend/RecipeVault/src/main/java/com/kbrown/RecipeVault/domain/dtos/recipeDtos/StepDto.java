@@ -1,7 +1,12 @@
 package com.kbrown.RecipeVault.domain.dtos.recipeDtos;
 
+import jakarta.validation.constraints.NotBlank;
+
 public class StepDto {
+    @NotBlank(message = "Step name cannot be blank")
     private String name;
+
+    @NotBlank(message = "Step description cannot be blank")
     private String description;
 
     public StepDto() {

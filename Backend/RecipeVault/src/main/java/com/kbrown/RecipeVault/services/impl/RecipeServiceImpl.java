@@ -1,7 +1,9 @@
 package com.kbrown.RecipeVault.services.impl;
 
-import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -9,35 +11,24 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.kbrown.RecipeVault.domain.AddStepRequest;
 import com.kbrown.RecipeVault.domain.CreateRecipeIngredientRequest;
 import com.kbrown.RecipeVault.domain.CreateRecipeRequest;
 import com.kbrown.RecipeVault.domain.CreateStepRequest;
-import com.kbrown.RecipeVault.domain.RemoveStepRequest;
 import com.kbrown.RecipeVault.domain.UpdateRecipeRequest;
-import com.kbrown.RecipeVault.domain.dtos.recipeIngredientDtos.RecipeIngredientDto;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.RecipeIngredient;
 import com.kbrown.RecipeVault.domain.entities.DraftStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.PublicityStatusEnum;
 import com.kbrown.RecipeVault.domain.entities.Ingredient;
 import com.kbrown.RecipeVault.domain.entities.Step;
-import com.kbrown.RecipeVault.domain.entities.Tag;
 import com.kbrown.RecipeVault.domain.entities.User;
 import com.kbrown.RecipeVault.exceptions.RecipeNotFoundException;
-import com.kbrown.RecipeVault.exceptions.RecipeUpdateException;
-import com.kbrown.RecipeVault.exceptions.StepNotFoundException;
 import com.kbrown.RecipeVault.exceptions.UserNotFoundException;
-import com.kbrown.RecipeVault.repositories.IngredientRepository;
-import com.kbrown.RecipeVault.repositories.RecipeIngredientRepository;
 import com.kbrown.RecipeVault.repositories.RecipeRepository;
 import com.kbrown.RecipeVault.repositories.UserRepository;
 import com.kbrown.RecipeVault.services.IngredientService;
 import com.kbrown.RecipeVault.services.RecipeService;
 import com.kbrown.RecipeVault.services.TagService;
-
-import jakarta.persistence.EntityNotFoundException;
-
 
 // @Service annotation lets Springboot know to create an instance on app startup
 // and then register it to the application context. Once registered as a bean, it can
@@ -49,18 +40,13 @@ public class RecipeServiceImpl implements RecipeService {
     private final RecipeRepository recipeRepository;
     private final UserRepository userRepository;
     private final IngredientService ingredientService;
-    private final IngredientRepository ingredientRepository;
-    private final RecipeIngredientRepository recipeIngredientRepository;
     private final TagService tagService;
 
     public RecipeServiceImpl(RecipeRepository recipeRepository, UserRepository userRepository,
-            IngredientService ingredientService, IngredientRepository ingredientRepository,
-            RecipeIngredientRepository recipeIngredientRepository, TagService tagService) {
+            IngredientService ingredientService, TagService tagService) {
         this.recipeRepository = recipeRepository;
         this.userRepository = userRepository;
         this.ingredientService = ingredientService;
-        this.ingredientRepository = ingredientRepository;
-        this.recipeIngredientRepository = recipeIngredientRepository;
         this.tagService = tagService;
     }
 
@@ -100,14 +86,7 @@ public class RecipeServiceImpl implements RecipeService {
             createdRecipe.getSteps().add(step);
         }
         
-        for (CreateRecipeIngredientRequest request : recipe.getRecipeIngredients()) {
-            Ingredient ingredient = ingredientService.findOrCreate(request.getName());
-
-            RecipeIngredient ri = new RecipeIngredient(createdRecipe, ingredient);
-            ri.setQuantity(request.getQuantity());
-            ri.setUnit(request.getUnit());
-            createdRecipe.getRecipeIngredients().add(ri);
-        }
+        addIngredients(createdRecipe, recipe.getRecipeIngredients());
 
         createdRecipe.setPublisher(user);
 
@@ -151,16 +130,27 @@ public class RecipeServiceImpl implements RecipeService {
             existingRecipe.getSteps().add(step);
         }
 
-        for (CreateRecipeIngredientRequest request : recipe.getRecipeIngredients()) {          
-            Ingredient ingredient = ingredientService.findOrCreate(request.getName());
-
-            RecipeIngredient ri = new RecipeIngredient(existingRecipe, ingredient);
-            ri.setQuantity(request.getQuantity());
-            ri.setUnit(request.getUnit());
-            existingRecipe.getRecipeIngredients().add(ri);
-        }
+        addIngredients(existingRecipe, recipe.getRecipeIngredients());
 
         return recipeRepository.save(existingRecipe);
+    }
+
+    // "Salt" and "salt" resolve to the same Ingredient, and a recipe can only hold one row per
+    // ingredient (recipe + ingredient is the primary key), so later repeats are skipped
+    private void addIngredients(Recipe recipe, List<CreateRecipeIngredientRequest> requests) {
+        Set<UUID> addedIngredientIds = new HashSet<>();
+
+        for (CreateRecipeIngredientRequest request : requests) {
+            Ingredient ingredient = ingredientService.findOrCreate(request.getName());
+            if (!addedIngredientIds.add(ingredient.getId())) {
+                continue;
+            }
+
+            RecipeIngredient ri = new RecipeIngredient(recipe, ingredient);
+            ri.setQuantity(request.getQuantity());
+            ri.setUnit(request.getUnit());
+            recipe.getRecipeIngredients().add(ri);
+        }
     }
 
     @Override
@@ -178,16 +168,12 @@ public class RecipeServiceImpl implements RecipeService {
     @Transactional(readOnly = true)
     public Page<Recipe> listDraftsForUser(UUID userId, UUID tagId, String query, Pageable pageable) {
         return recipeRepository.findByPublisherIdAndStatusAndTagsIdAndQuery(userId, DraftStatusEnum.DRAFT, tagId, query, pageable);
-
-        // return listRecipesForUserByStatus(DraftStatusEnum.DRAFT, userId, tagId, null, pageable);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<Recipe> listPublishedRecipesForUser(Pageable pageable, UUID userId, UUID tagId, String query) {
         return recipeRepository.findByPublisherIdAndStatusAndTagsIdAndQuery(userId, DraftStatusEnum.PUBLISHED, tagId, query, pageable);
-
-        // return listRecipesForUserByStatus(DraftStatusEnum.PUBLISHED, userId, tagId, query, pageable);
     }
 
     // Get a recipe for the current user
@@ -205,24 +191,6 @@ public class RecipeServiceImpl implements RecipeService {
     public Page<Recipe> listAllPublicRecipes(UUID tagId, String search, Pageable pageable) {
         return recipeRepository.findByStatusAndPublicityAndTagsIdAndQuery(DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC, tagId, search, pageable);
     }
-
-    // TODO
-    // @Override
-    // public Optional<Recipe> getPublishedRecipe(UUID recipeId) {
-    //     return recipeRepository.findByIdAndStatus(recipeId, DraftStatusEnum.PUBLISHED);
-    // }
-
-    // Get a recipe the current user is allowed to view: any of their own recipes,
-    // or another user's recipe that is both published and public.
-    // Edits and deletes still go through getRecipeForUser, so only the owner can change it.
-    // userId is null for logged-out visitors, so they skip straight to the public lookup
-    // @Override
-    // public Optional<Recipe> getViewableRecipe(UUID userId, UUID recipeId) {
-    //     Optional<Recipe> ownRecipe = userId == null ? Optional.empty() : getRecipeForUser(userId, recipeId);
-
-    //     return ownRecipe
-    //         .or(() -> recipeRepository.findByIdAndStatusAndPublicity(recipeId, DraftStatusEnum.PUBLISHED, PublicityStatusEnum.PUBLIC));
-    // }
 
     // Mirrors getViewableRecipe: owners can see any of their images, everyone else
     // only images of published public recipes. Images with no recipe are never viewable

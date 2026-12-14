@@ -1,7 +1,5 @@
 package com.kbrown.RecipeVault.domain.entities;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.Column;

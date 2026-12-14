@@ -193,9 +193,9 @@ class RecipeServiceIntegrationTest extends AbstractIntegrationTest {
 
         Map<String, RecipeIngredient> ingredients = recipeIngredientRepository.findByIdRecipeId(recipe.getId()).stream()
             .collect(Collectors.toMap(ri -> ri.getIngredient().getName(), ri -> ri));
-        assertEquals(Set.of("Flour", "Eggs"), ingredients.keySet());
-        assertEquals(4, ingredients.get("Flour").getQuantity());
-        assertEquals("whole", ingredients.get("Eggs").getUnit());
+        assertEquals(Set.of("flour", "eggs"), ingredients.keySet());
+        assertEquals(4, ingredients.get("flour").getQuantity());
+        assertEquals("whole", ingredients.get("eggs").getUnit());
 
         assertEquals(Set.of(newTag), fetched.getTags().stream().map(Tag::getId).collect(Collectors.toSet()));
     }
@@ -505,8 +505,15 @@ class RecipeServiceIntegrationTest extends AbstractIntegrationTest {
             new CreateRecipeIngredientRequest("Salt", 1, "tsp"),
             new CreateRecipeIngredientRequest("salt", 2, "tsp")));
 
-        recipeService.createRecipe(user.getId(), request);
+        Recipe created = recipeService.createRecipe(user.getId(), request);
         flushAndClear();
+
+        // The repeat is skipped: one "salt" row, keeping the first entry's quantity
+        List<RecipeIngredient> saved = recipeIngredientRepository.findByIdRecipeId(created.getId());
+        assertEquals(1, saved.size());
+        assertEquals("salt", saved.get(0).getIngredient().getName());
+        assertEquals(1, saved.get(0).getQuantity());
+        assertEquals("tsp", saved.get(0).getUnit());
     }
 
     private static UpdateRecipeRequest updateRequestFrom(UUID recipeId, String title,

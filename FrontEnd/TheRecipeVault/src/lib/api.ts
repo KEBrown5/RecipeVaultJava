@@ -1,4 +1,4 @@
-import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, GetRecipeDetailsResponse, Recipe, RecipeFilters, RecipeScope, SpringBootPagination, Tag, UpdatePasswordRequest, UpdateRecipeRequest, UpdateRecipeResponse, UpdateTagRequest, UpdateUserRequest, UserLoginRequest } from "@/domain/domain";
+import type { CreateRecipeRequest, CreateRecipeResponse, CreateTagRequest, CreateUserRequest, Recipe, RecipeFilters, RecipeScope, SpringBootPagination, Tag, UpdatePasswordRequest, UpdateRecipeRequest, UpdateRecipeResponse, UpdateTagRequest, UpdateUserRequest, UserLoginRequest } from "@/domain/domain";
 import { apiFetch } from "./apiFetch";
 
 const baseRecipeUrl = "http://localhost:8080/api/v1/recipes";
@@ -7,7 +7,6 @@ const baseUserUrl = "http://localhost:8080/api/v1/users";
 const baseAuthUrl = "http://localhost:8080/api/v1/auth";
 const baseIngredientUrl = "http://localhost:8080/api/v1/ingredients";
 const baseTagUrl = "http://localhost:8080/api/v1/tags"
-const baseImageUrl = "http://localhost:8080/api/v1/images"
 
 // Public endpoint
 // Sends user credentials to authenticate and login

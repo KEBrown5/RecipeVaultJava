@@ -10,19 +10,19 @@ public class UpdatePasswordRequestDto {
 
     }
 
-    public UpdatePasswordRequestDto(@NotBlank(message = "Password cannot be empty") @Length(message = "Password cannot exceed 50 characters") String password,
-            @NotBlank(message = "confirmPassword cannot be empty") @Length(message = "confirmPassword cannot exceed 50 characters") String confirmPassword) {
+    public UpdatePasswordRequestDto(@NotBlank(message = "Password cannot be empty") @Length(min = 8, max = 20, message = "Password must be between 8 and 20 characters") String password,
+            @NotBlank(message = "confirmPassword cannot be empty") @Length(min = 8, max = 20, message = "confirmPassword must be between 8 and 20 characters") String confirmPassword) {
 
         this.password = password;
         this.confirmPassword = confirmPassword;
     }
 
     @NotBlank(message = "Password cannot be empty")
-    @Length(message = "Password cannot exceed 50 characters")
+    @Length(min = 8, max = 20, message = "Password must be between 8 and 20 characters")
     private String password;
 
     @NotBlank(message = "confirmPassword cannot be empty")
-    @Length(message = "Password cannot exceed 50 characters")
+    @Length(min = 8, max = 20, message = "confirmPassword must be between 8 and 20 characters")
     private String confirmPassword;
 
     public String getPassword() {

@@ -44,7 +44,7 @@ class IngredientServiceIntegrationTest extends AbstractIntegrationTest {
 
         Ingredient fetched = ingredientRepository.findById(created.getId()).orElseThrow();
         assertNotNull(fetched.getId());
-        assertEquals("Paprika", fetched.getName());
+        assertEquals("paprika", fetched.getName()); // names are stored lowercase
     }
 
     // ---------------------------------------------------------------- list / search
@@ -70,7 +70,7 @@ class IngredientServiceIntegrationTest extends AbstractIntegrationTest {
 
         Set<String> names = ingredientService.searchIngredients("SUGAR", PageRequest.of(0, 10)).stream()
             .map(Ingredient::getName).collect(Collectors.toSet());
-        assertEquals(Set.of("Brown Sugar", "Powdered sugar"), names);
+        assertEquals(Set.of("brown sugar", "powdered sugar"), names);
     }
 
     @Test
@@ -88,7 +88,7 @@ class IngredientServiceIntegrationTest extends AbstractIntegrationTest {
         Ingredient ingredient = ingredientService.findOrCreate("   Olive    Oil  ");
         flushAndClear();
 
-        assertEquals("Olive Oil", ingredientRepository.findById(ingredient.getId()).orElseThrow().getName());
+        assertEquals("olive oil", ingredientRepository.findById(ingredient.getId()).orElseThrow().getName());
     }
 
     @Test
@@ -134,7 +134,7 @@ class IngredientServiceIntegrationTest extends AbstractIntegrationTest {
         assertTrue(recipeRepository.findById(recipe.getId()).isPresent());
         List<String> remaining = recipeIngredientRepository.findByIdRecipeId(recipe.getId()).stream()
             .map(ri -> ri.getIngredient().getName()).toList();
-        assertEquals(List.of("Flour"), remaining);
+        assertEquals(List.of("flour"), remaining);
     }
 
     // ---------------------------------------------------------------- RecipeIngredientService
@@ -150,7 +150,7 @@ class IngredientServiceIntegrationTest extends AbstractIntegrationTest {
 
         assertEquals(2, ingredients.size());
         assertTrue(ingredients.stream().allMatch(ri -> ri.getRecipe().getId().equals(first.getId())));
-        assertEquals(Set.of("Flour", "Sugar"),
+        assertEquals(Set.of("flour", "sugar"),
             ingredients.stream().map(ri -> ri.getIngredient().getName()).collect(Collectors.toSet()));
         // Both recipes share the same ingredient rows
         assertEquals(2, recipeIngredientService.getIngredients(second.getId()).size());

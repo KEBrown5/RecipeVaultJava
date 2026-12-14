@@ -59,15 +59,7 @@ export interface Ingredient {
     name: string;
 }
 
-export interface RecipeIngredient {
-    ingredientId: Ingredient["id"]; // the [] brackets aren't an array but instead an indexed access type
-    recipeId: number;               // Basically a reference to a field of another obj, which is useful for database relations
-    quantity: number;
-    unit: string;
-}
-
 export interface RecipeIngredientRequest {
-    // ingredientId?: Ingredient["id"]; // set only when an existing ingredient is picked
     name: string;                    // what the user selected or typed
     quantity: number;
     unit: string;

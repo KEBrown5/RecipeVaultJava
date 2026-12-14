@@ -7,9 +7,7 @@ import java.util.UUID;
 
 import com.kbrown.RecipeVault.domain.CreateTagRequest;
 import com.kbrown.RecipeVault.domain.UpdateTagRequest;
-import com.kbrown.RecipeVault.domain.dtos.tagDtos.TagDto;
 import com.kbrown.RecipeVault.domain.entities.Tag;
-import com.kbrown.RecipeVault.domain.entities.User;
 
 public interface TagService {
     Tag createTagForUser(UUID userId, CreateTagRequest request);

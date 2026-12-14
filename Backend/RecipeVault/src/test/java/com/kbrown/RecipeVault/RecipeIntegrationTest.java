@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -101,9 +102,9 @@ class RecipeIntegrationTest extends AbstractIntegrationTest {
             counter++;
         }
 
-        // Look up the expected quantity/unit for each ingredient by name
+        // Look up the expected quantity/unit for each ingredient by name (stored lowercase)
         Map<String, CreateRecipeIngredientRequest> expectedIngredients = createRecipeIngredientRequests.stream()
-            .collect(Collectors.toMap(CreateRecipeIngredientRequest::getName, Function.identity()));
+            .collect(Collectors.toMap(r -> r.getName().toLowerCase(Locale.ROOT), Function.identity()));
 
         assertEquals(3, recipe.getRecipeIngredients().size());
         for (RecipeIngredient recipeIngredient : recipe.getRecipeIngredients()) {

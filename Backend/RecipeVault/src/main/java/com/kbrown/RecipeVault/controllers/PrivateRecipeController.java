@@ -4,7 +4,6 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,7 +36,6 @@ import jakarta.validation.Valid;
 // Private controller for recipes that require auth such as creation, deletion, etc...
 // Requires userId as request attribute, which is set by the authentication filter
 @RestController
-@CrossOrigin
 @RequestMapping (path = "/api/v1/recipes")
 public class PrivateRecipeController {
     private final RecipeService recipeService;
@@ -80,6 +78,8 @@ public class PrivateRecipeController {
     // Update the given recipe for the currently authenticated user.
     // Multipart like create: a "recipe" part holding the JSON, and an optional "image" part.
     // Without an image the recipe keeps its current one; with one, the old file is replaced
+
+    // TODO - Maybe update this in the future to put all logic into service functions
     @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<RecipeDto> updateRecipe(
             @PathVariable UUID id,
@@ -167,8 +167,6 @@ public class PrivateRecipeController {
             @PathVariable UUID id, 
             @RequestAttribute UUID userId) 
         {
-        // return recipeService.getViewableRecipe(userId, id).map(recipeMapper::toRecipeDto)
-        //     .map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
         return recipeService.getRecipeForUser(userId, id).map(recipeMapper::toRecipeDto)
             .map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }

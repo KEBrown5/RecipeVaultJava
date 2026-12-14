@@ -1,13 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, createBrowserRouter } from "react-router";
+import { BrowserRouter } from "react-router";
 import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './hooks/AuthContext.tsx';
-import LoginPage from './pages/LoginPage.tsx';
-import RegisterPage from './pages/RegisterPage.tsx';
-import ProtectedRoute from './components/ProtectedRoute.tsx';
-import RecipesPage from './pages/RecipePage.tsx';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const queryClient = new QueryClient({

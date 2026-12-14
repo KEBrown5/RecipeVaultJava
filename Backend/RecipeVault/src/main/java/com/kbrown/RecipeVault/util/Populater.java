@@ -25,6 +25,7 @@ import com.kbrown.RecipeVault.repositories.IngredientRepository;
 import com.kbrown.RecipeVault.repositories.RecipeRepository;
 import com.kbrown.RecipeVault.repositories.TagRepository;
 import com.kbrown.RecipeVault.repositories.UserRepository;
+import com.kbrown.RecipeVault.services.IngredientService;
 import com.kbrown.RecipeVault.services.impl.LocalImageStorageService;
 
 // Populates the database with example data for testing
@@ -42,27 +43,26 @@ public class Populater implements CommandLineRunner {
     private final UserRepository userRepository;
     private final RecipeRepository recipeRepository;
     private final TagRepository tagRepository;
+    private final IngredientService ingredientService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     public Populater(IngredientRepository ingredientRepository, UserRepository userRepository,
-            RecipeRepository recipeRepository, TagRepository tagRepository) {
+            RecipeRepository recipeRepository, TagRepository tagRepository,
+            IngredientService ingredientService) {
         this.ingredientRepository = ingredientRepository;
         this.userRepository = userRepository;
         this.recipeRepository = recipeRepository;
         this.tagRepository = tagRepository;
+        this.ingredientService = ingredientService;
     }
 
     @Override
     @Transactional
     public void run(String... args) {
         if (ingredientRepository.count() == 0) {
-            ingredientRepository.saveAll(List.of(
-                new Ingredient(null, "Flour", null),
-                new Ingredient(null, "Chocolate Chips", null),
-                new Ingredient(null, "Butter", null)
-            ));
+            List.of("Flour", "Chocolate Chips", "Butter").forEach(ingredientService::findOrCreate);
         }
 
         User user = findOrCreateUser("Tester", TEST_EMAIL);
@@ -213,8 +213,8 @@ public class Populater implements CommandLineRunner {
 
     // Reuses the seeded ingredient if it exists, otherwise creates it
     private void addIngredient(Recipe recipe, String name, double quantity, String unit) {
-        Ingredient ingredient = ingredientRepository.findByNameIgnoreCase(name)
-            .orElseGet(() -> ingredientRepository.save(new Ingredient(null, name, null)));
+        // Goes through the service so seeded names are normalized the same way as user input
+        Ingredient ingredient = ingredientService.findOrCreate(name);
 
         RecipeIngredient recipeIngredient = new RecipeIngredient(recipe, ingredient);
         recipeIngredient.setQuantity(quantity);

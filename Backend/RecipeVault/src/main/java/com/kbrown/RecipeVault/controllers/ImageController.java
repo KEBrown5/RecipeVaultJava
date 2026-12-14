@@ -8,7 +8,6 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestAttribute;
@@ -23,7 +22,6 @@ import com.kbrown.RecipeVault.services.impl.LocalImageStorageService;
 // Serves uploaded recipe images. The route is open to logged-out visitors, but an image is
 // only returned if its recipe is viewable: the user's own, or published and public
 @RestController
-@CrossOrigin
 @RequestMapping(path = "/api/v1/images")
 public class ImageController {
     private final ImageStorageService imageStorageService;

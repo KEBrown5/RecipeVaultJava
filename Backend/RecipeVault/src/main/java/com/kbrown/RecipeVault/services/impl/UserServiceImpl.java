@@ -2,14 +2,12 @@ package com.kbrown.RecipeVault.services.impl;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -18,18 +16,14 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import com.kbrown.RecipeVault.domain.CreateUserRequest;
 import com.kbrown.RecipeVault.domain.UpdatePasswordRequest;
 import com.kbrown.RecipeVault.domain.UpdateUserRequest;
-import com.kbrown.RecipeVault.domain.UserLoginRequest;
 import com.kbrown.RecipeVault.domain.entities.Recipe;
 import com.kbrown.RecipeVault.domain.entities.User;
-import com.kbrown.RecipeVault.exceptions.AuthException;
 import com.kbrown.RecipeVault.exceptions.UpdatePasswordException;
 import com.kbrown.RecipeVault.exceptions.UserException;
 import com.kbrown.RecipeVault.exceptions.UserNotFoundException;
 import com.kbrown.RecipeVault.repositories.UserRepository;
 import com.kbrown.RecipeVault.services.ImageStorageService;
-import com.kbrown.RecipeVault.services.RecipeService;
 import com.kbrown.RecipeVault.services.UserService;
-import com.kbrown.RecipeVault.util.JwtUtil;
 
 import org.springframework.transaction.annotation.Transactional;
 

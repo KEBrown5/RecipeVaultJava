@@ -1,6 +1,5 @@
 package com.kbrown.RecipeVault.services;
 
-import java.util.List;
 import java.util.UUID;
 
 import com.kbrown.RecipeVault.domain.CreateIngredientRequest;
