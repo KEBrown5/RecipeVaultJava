@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/AuthContext";
 const inputClass = "w-full h-12 px-3 text-lg border rounded-md";
 
 export default function LoginForm() {
-    const {register, handleSubmit, setError, formState: {errors, isValid}} = useForm<UserLoginRequest>();
+    const {register, handleSubmit, setError, formState: {errors}} = useForm<UserLoginRequest>();
     const {login} = useAuth();
     const navigate = useNavigate();
 
@@ -18,18 +18,9 @@ export default function LoginForm() {
     // If it fails here, an error will be set in errors.root.message .
     // Root is chosen as the name just to signify that it came from the backend, not client side.
 
-    const onSubmit = async (data) => {
-        if (!isValid) {
-            throw new Error("Invalid login request");
-        }
-
+    const onSubmit = async (data: UserLoginRequest) => {
         try {
-            const request: UserLoginRequest = {
-                email: data.email,
-                password: data.password,
-            }
-
-            await login(request);
+            await login(data);
             navigate("/");
         } catch (error) {
             console.error(error);

@@ -10,6 +10,7 @@ public class PostgresTestcontainersConfig {
 
     @Bean 
     @ServiceConnection
+    @SuppressWarnings("resource") // Spring closes the container when the test context shuts down
     PostgreSQLContainer postgres() {
         return new PostgreSQLContainer("postgres:latest")      // match your production major version
                 .withDatabaseName("recipevault_test");

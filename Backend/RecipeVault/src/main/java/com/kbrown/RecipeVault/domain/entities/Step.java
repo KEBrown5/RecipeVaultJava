@@ -13,7 +13,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Positive;
 
-// TODO - Update this entity to have a name field, make description optional to accomodate it
 @Entity 
 @Table (name = "steps")
 public class Step {

@@ -41,6 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
             }
         } catch (Exception ex) {
             // Do not throw exceptions, just won't authenticate user
+            
             //TODO - Add logging here
             System.out.println("JwtAuthFilter Error: " + ex);
         }

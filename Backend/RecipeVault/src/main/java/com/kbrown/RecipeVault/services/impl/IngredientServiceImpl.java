@@ -1,6 +1,5 @@
 package com.kbrown.RecipeVault.services.impl;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -58,8 +57,6 @@ public class IngredientServiceImpl implements IngredientService {
     @Override 
     @Transactional(readOnly = true)
     public Page<Ingredient> searchIngredients(String query, Pageable pageable) {
-        System.out.println("SearchIngredientsCalled");
-
         return ingredientRepository.findByNameContainingIgnoreCase(query, pageable);
     }
 

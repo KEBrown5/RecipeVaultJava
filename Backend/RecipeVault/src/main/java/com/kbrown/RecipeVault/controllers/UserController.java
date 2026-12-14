@@ -7,10 +7,8 @@ import org.springframework.data.domain.Pageable;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
@@ -23,7 +21,6 @@ import com.kbrown.RecipeVault.domain.UpdatePasswordRequest;
 import com.kbrown.RecipeVault.domain.UpdateUserRequest;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.CreateUserRequestDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.CreateUserResponseDto;
-import com.kbrown.RecipeVault.domain.dtos.userDtos.GetUserByIdResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.ListAllUsersResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdatePasswordRequestDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdateUserRequestDto;
@@ -34,9 +31,6 @@ import com.kbrown.RecipeVault.services.UserService;
 
 import jakarta.validation.Valid;
 
-// TODO - Update cross origin closer to finishline
-// TODO - Look into @ControllerAdvice with GlobalExceptionHandling - Intercepts thrown errors from the service layer
-@CrossOrigin 
 @RestController 
 @RequestMapping(path = "/api/v1/users")
 public class UserController {
@@ -54,14 +48,6 @@ public class UserController {
 
         return ResponseEntity.ok(users.map(userMapper::toListAllUsersResponseDto));
     }
-
-    // TODO: Maybe edit this one out? Or change it for security reasons
-    // @GetMapping("/{id}")
-    // public ResponseEntity<GetUserByIdResponseDto> getUserById(@PathVariable UUID id) {
-    //     User user = userService.getUserById(id);
-
-    //     return ResponseEntity.ok(userMapper.toGetUserByIdResponseDto(user));
-    // }
 
     @PostMapping("/createUser") 
     public ResponseEntity<CreateUserResponseDto> createUser(@Valid @RequestBody CreateUserRequestDto createUserRequestDto) {

@@ -2,7 +2,7 @@ import RecipeImage from "@/components/RecipeImage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/AuthContext";
-import { useDeleteRecipe, useRecipe, useUpdateRecipe } from "@/hooks/useRecipes";
+import { useDeleteRecipe, useRecipe } from "@/hooks/useRecipes";
 import { useNavigate, useParams } from "react-router"
 
 // Page for viewing individual recipes

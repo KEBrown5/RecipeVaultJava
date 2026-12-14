@@ -1,7 +1,5 @@
 package com.kbrown.RecipeVault.domain;
 
-import java.util.UUID;
-
 public class CreateRecipeIngredientRequest {
     private String name;
     private double quantity;

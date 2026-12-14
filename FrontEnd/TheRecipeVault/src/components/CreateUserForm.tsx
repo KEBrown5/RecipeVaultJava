@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import type { CreateUserRequest } from "@/domain/domain";
 import { createUser } from "@/lib/api";
@@ -10,35 +10,20 @@ import { applyApiError } from "@/lib/apiFetch";
 const inputClass = "w-full h-12 px-3 text-lg border rounded-md";
 
 export default function CreateUserForm() {
-    const {register, handleSubmit, setError, formState: {errors, isValid}} = useForm<CreateUserRequest>();
+    const {register, handleSubmit, setError, formState: {errors}} = useForm<CreateUserRequest>();
     const navigate = useNavigate();
 
-    const onSubmit = async (data) => {
-        console.log(data);
-
-        if (!isValid) {
-            console.log(isValid);
-            console.log(errors);
-            throw new Error("Invalid data");
-        }
-
-        // Create the request from the form data, and send to the api.
-        // If it fails here, an error will be set in errors.root.message .
-        // Root is chosen as the name just to signify that it came from the backend, not client side.
+    // Create the request from the form data, and send to the api.
+    // If it fails here, an error will be set in errors.root.message .
+    // Root is chosen as the name just to signify that it came from the backend, not client side.
+    
+    const onSubmit = async (data: CreateUserRequest) => {    
         try {
-            const request: CreateUserRequest = {
-                username: data.username,
-                email: data.email,
-                password: data.password,
-                passwordConfirm: data.passwordConfirm,
-            };
-
-            await createUser(request);
+            await createUser(data);
             navigate("/login")
         } catch (error) {
             console.error(error);
             applyApiError(error, setError); // Uses the helper function to apply errors from the api into the formState 
-            // setError("root", {message: "Couldn't create account."})
         }
     }
 

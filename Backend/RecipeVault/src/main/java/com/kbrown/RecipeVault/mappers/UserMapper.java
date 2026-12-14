@@ -1,7 +1,5 @@
 package com.kbrown.RecipeVault.mappers;
 
-import java.util.UUID;
-
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
@@ -10,7 +8,6 @@ import com.kbrown.RecipeVault.domain.UpdatePasswordRequest;
 import com.kbrown.RecipeVault.domain.UpdateUserRequest;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.CreateUserRequestDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.CreateUserResponseDto;
-import com.kbrown.RecipeVault.domain.dtos.userDtos.GetUserByIdResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.ListAllUsersResponseDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdatePasswordRequestDto;
 import com.kbrown.RecipeVault.domain.dtos.userDtos.UpdateUserRequestDto;
@@ -21,8 +18,6 @@ import com.kbrown.RecipeVault.domain.entities.User;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface UserMapper {
     ListAllUsersResponseDto toListAllUsersResponseDto(User user);
-
-    GetUserByIdResponseDto toGetUserByIdResponseDto(User user);
 
     CreateUserRequest fromCreateUserRequestDto(CreateUserRequestDto createUserRequestDto);
 

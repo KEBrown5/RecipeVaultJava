@@ -1,7 +1,6 @@
 package com.kbrown.RecipeVault.mappers;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
 import com.kbrown.RecipeVault.domain.CreateRecipeRequest;
